@@ -11,8 +11,8 @@ use std::sync::OnceLock;
 
 use twox_hash::XxHash3_64;
 use weft_sdk::{
-    Arg, Channel, ClientView, Output, Packet, Registry, S, Ui, Vec3, abi, entry_count, error,
-    item_name, value,
+    Arg, BlockPos, Channel, ClientView, EntityFilter, Output, Packet, Registry, S, Shape, Ui, Vec3,
+    World, abi, entry_count, error, item_name, value,
 };
 
 use crate::lib::point;
@@ -124,22 +124,59 @@ fn click(view: &ClientView, cell: u32) {
 /// Server side: sets the ghost when the player is at the machine, whichever kind it is.
 fn set(packet: &Packet, asked: SetGhost) {
     let world = packet.world();
-    let (Some(machine), Some(player)) = (world.entity(asked.owner), world.entity(packet.player()))
-    else {
-        return;
-    };
-    let near = within_reach(machine.pos, player.pos);
     let known = asked.item == 0 || !item_name(asked.item).is_empty();
-    if near && known {
+    if known && player_in_reach(&world, asked.owner, packet.player()) {
         crate::bench::set_ghost(&world, asked.owner, asked.cell, asked.item);
         crate::tube::set_sample(&world, asked.owner, asked.cell, asked.item);
     }
 }
 
-/// Whether a player at `player` may set the ghosts of the machine at `machine`, or any other
-/// setting of it.
-pub fn within_reach(machine: Vec3, player: Vec3) -> bool {
-    point::distance(machine, player) <= REACH
+/// Whether the player is close enough to change the block's settings.
+pub fn player_in_reach(world: &World, block: u64, player: u64) -> bool {
+    let Some(player) = world.entity(player) else {
+        return false;
+    };
+    let Some(center) = block_center(world, block) else {
+        return false;
+    };
+    within_reach(center, player.pos)
+}
+
+/// Block positions are local to their space. Menu packets arrive in the region's root frame.
+fn block_center(world: &World, block: u64) -> Option<Vec3> {
+    find_block_center(
+        world.block_location(block),
+        || world.block_instance_state(block).is_some(),
+        || {
+            // A large body's origin can be far from the block the player is using.
+            let region = Shape::cuboid([f64::from(i32::MIN); 3], [f64::from(i32::MAX) + 1.0; 3]);
+            world.entities_in(&region, EntityFilter::any())
+        },
+        |body| {
+            let space = world.in_space(body)?;
+            let pos = space.block_location(block)?;
+            space.point_in(0, pos.center())
+        },
+    )
+}
+
+/// Looks in body spaces only when the block still exists and has left the root frame.
+fn find_block_center(
+    root_pos: Option<BlockPos>,
+    exists: impl FnOnce() -> bool,
+    bodies: impl FnOnce() -> Vec<u64>,
+    center_in_body: impl FnMut(u64) -> Option<Vec3>,
+) -> Option<Vec3> {
+    if let Some(pos) = root_pos {
+        return Some(pos.center());
+    }
+    let bodies = exists().then(bodies)?;
+    bodies.into_iter().find_map(center_in_body)
+}
+
+/// Whether a block and a player are close enough for a menu action.
+fn within_reach(block: Vec3, player: Vec3) -> bool {
+    point::distance(block, player) <= REACH
 }
 
 #[cfg(test)]
@@ -169,6 +206,55 @@ mod tests {
     fn no_item_keeps_the_empty_key() {
         assert_eq!(key_of(0), NO_ITEM, "an empty hand clears the ghost");
         assert_ne!(hash(""), NO_ITEM, "no name hashes to it");
+    }
+
+    #[test]
+    fn a_root_block_needs_no_body_search() {
+        let pos = BlockPos::new(-8, 63, 7);
+        let center = find_block_center(
+            Some(pos),
+            || panic!("the root block is already known"),
+            || panic!("a root block has no body"),
+            |_| panic!("the root block is already found"),
+        );
+        assert_eq!(center, Some(Vec3::new(-7.5, 63.5, 7.5)));
+    }
+
+    #[test]
+    fn a_removed_block_needs_no_body_search() {
+        let center = find_block_center(
+            None,
+            || false,
+            || panic!("a removed block has no body"),
+            |_| panic!("a removed block has no position"),
+        );
+        assert_eq!(center, None);
+    }
+
+    #[test]
+    fn reach_uses_the_center_on_the_body_that_contains_the_block() {
+        let center_in_world = Vec3::new(80.25, 63.5, -10.75);
+        let center = find_block_center(
+            None,
+            || true,
+            || vec![1, 2, 3],
+            |body| match body {
+                1 => None,
+                2 => Some(center_in_world),
+                _ => panic!("the block has already been found"),
+            },
+        );
+        assert_eq!(center, Some(center_in_world));
+        let near = center_in_world.offset(2.0, 0.0, 0.0);
+        let far = center_in_world.offset(9.0, 0.0, 0.0);
+        assert!(within_reach(center.unwrap(), near));
+        assert!(!within_reach(center.unwrap(), far));
+    }
+
+    #[test]
+    fn a_block_with_no_position_in_a_loaded_space_cannot_be_reached() {
+        let center = find_block_center(None, || true, || vec![1, 2], |_| None);
+        assert_eq!(center, None);
     }
 
     #[test]
