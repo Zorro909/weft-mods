@@ -164,3 +164,26 @@ fn ember_screen(ui: &mut Ui) {
         ui.player_inventory(true);
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use std::mem::{offset_of, size_of};
+
+    use super::Engine;
+
+    #[test]
+    fn engine_state_keeps_the_layout_used_in_older_saves() {
+        assert_eq!(offset_of!(Engine, kind), 0);
+        assert_eq!(offset_of!(Engine, heat), 4);
+        assert_eq!(offset_of!(Engine, overheated), 8);
+        assert_eq!(offset_of!(Engine, burn), 12);
+        assert_eq!(offset_of!(Engine, burn_max), 16);
+        assert_eq!(offset_of!(Engine, stroke), 20);
+        assert_eq!(
+            offset_of!(Engine, piston),
+            24,
+            "slot for the old piston entity ID"
+        );
+        assert_eq!(size_of::<Engine>(), 32);
+    }
+}

@@ -39,17 +39,51 @@ pub fn stroking(was: bool, running: bool, time: u64) -> bool {
 /// Starts a stroke by switching to the other end of the clip. The clip takes 15 ticks
 /// in either direction, leaving 3 ticks at rest before the next stroke can start.
 pub fn show(world: &World, owner: Holder, stroking: bool, time: u64) {
-    if stroking && begins(time) {
-        let target = world
-            .component(owner, &BLOCK_ANIMATION_PROGRESS)
-            .unwrap_or_default();
-        world.set_component(owner, &BLOCK_ANIMATION_PROGRESS, 1.0 - target);
+    let current = || world.component(owner, &BLOCK_ANIMATION_PROGRESS);
+    if let Some(target) = stroke_target(stroking, time, current) {
+        world.set_component(owner, &BLOCK_ANIMATION_PROGRESS, target);
     }
+}
+
+/// The opposite clip end at the start of an active stroke.
+fn stroke_target(stroking: bool, time: u64, current: impl FnOnce() -> Option<f32>) -> Option<f32> {
+    (stroking && begins(time)).then(|| 1.0 - current().unwrap_or_default())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_running_piston_alternates_clip_ends_at_each_stroke_start() {
+        let first = stroke_target(true, 0, || None);
+        assert_eq!(first, Some(1.0), "a new piston starts at the other end");
+        let second = stroke_target(true, u64::from(STROKE_TICKS), || first);
+        assert_eq!(
+            second,
+            Some(0.0),
+            "the next stroke plays back to the first end"
+        );
+        let third = stroke_target(true, u64::from(STROKE_TICKS) * 2, || second);
+        assert_eq!(third, first, "successive strokes keep alternating");
+    }
+
+    #[test]
+    fn a_piston_only_changes_target_at_the_start_of_an_active_stroke() {
+        assert_eq!(
+            stroke_target(false, 0, || panic!("a stopped piston keeps its target")),
+            None
+        );
+        for tick in 1..STROKE_TICKS {
+            assert_eq!(
+                stroke_target(true, u64::from(tick), || panic!(
+                    "the stroke is in progress"
+                )),
+                None,
+                "target stays fixed at tick {tick}"
+            );
+        }
+    }
 
     #[test]
     fn a_stroke_begins_only_with_the_shared_one() {
