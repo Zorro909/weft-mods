@@ -7,23 +7,23 @@
 //! when it stops being built, and on the first tick of a new controller, in case the one before
 //! went without being broken (an explosion, a command) and left its casing formed.
 
-use weft_sdk::{ENERGY, SystemBatch, World};
+use weft_sdk::{ENERGY, Holder, SystemBatch, World};
 
 use super::fuel::{Lack, oil, water};
 use super::parts::{DRIVE_HOLDS, part_at, show_controller, show_formed};
 use super::pattern::{self, Cube, Layout};
 use super::{OIL_ENGINE_CONTROLLER, OilEngine, Status, rig};
 use crate::lib::{BlockState, Pos, TypedWorld};
-use crate::liquid::HELD;
+use crate::liquid::{HELD, Held, LiquidKey};
 
 pub fn tick(batch: &mut SystemBatch<OilEngine>) {
     let world = batch.world();
     let time = world.game_time();
-    for (id, engine, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, engine, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&OIL_ENGINE_CONTROLLER) {
             continue;
         }
@@ -69,20 +69,25 @@ fn run(engine: &mut OilEngine, ticks: u32) -> bool {
 fn take_in(world: &World, engine: &mut OilEngine, layout: &Layout) {
     let (oil, water) = (oil(), water());
     for &intake in &layout.intakes {
-        let Some(held) = world.component_mut(world.block_entity(intake), &HELD) else {
+        let Some(held) = world.component_mut(world.block_instance(intake), &HELD) else {
             continue;
         };
-        let (oil_room, water_room) = engine.room();
-        let (store, room) = match held.liquid {
-            liquid if liquid == oil => (&mut engine.oil, oil_room),
-            liquid if liquid == water => (&mut engine.water, water_room),
-            _ => continue,
-        };
-        let taken = held.amount.min(room);
-        if taken > 0 {
-            *store += taken;
-            held.remove(taken);
-        }
+        take_liquid(engine, held, oil, water);
+    }
+}
+
+/// Pulls a compatible liquid from one intake into the engine's matching store.
+fn take_liquid(engine: &mut OilEngine, held: &mut Held, oil: LiquidKey, water: LiquidKey) {
+    let (oil_room, water_room) = engine.room();
+    let (store, room) = match held.liquid {
+        liquid if liquid == oil => (&mut engine.oil, oil_room),
+        liquid if liquid == water => (&mut engine.water, water_room),
+        _ => return,
+    };
+    let taken = held.amount.min(room);
+    if taken > 0 {
+        *store += taken;
+        held.remove(taken);
     }
 }
 
@@ -90,7 +95,7 @@ fn take_in(world: &World, engine: &mut OilEngine, layout: &Layout) {
 /// faces outside the engine.
 fn give_out(world: &World, engine: &mut OilEngine, cube: Cube, layout: &Layout) {
     for &drive in &layout.drives {
-        let id = world.block_entity(drive);
+        let id = world.block_instance(drive);
         let Some(store) = world.component_mut(id, &ENERGY) else {
             continue;
         };
@@ -98,7 +103,9 @@ fn give_out(world: &World, engine: &mut OilEngine, cube: Cube, layout: &Layout) 
         store.stored += given;
         engine.energy -= given;
         for out in cube.outward(drive) {
-            let stored = world.component(id, &ENERGY).map_or(0, |store| store.stored);
+            let stored = world
+                .component(Holder::block_id(id), &ENERGY)
+                .map_or(0, |store| store.stored);
             if stored == 0 {
                 break;
             }
@@ -147,4 +154,71 @@ fn unform(world: &World, cube: Cube) {
 /// is not built any more. The rig goes with the controller (`owned`).
 pub fn broken(world: &World, pos: Pos, state: BlockState) {
     unform(world, Cube::behind(pos, crate::machine::front_of(state)));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::liquid::NO_LIQUID;
+    use crate::oil_engine::fuel::LIQUID_STORED;
+
+    const OIL: LiquidKey = 1;
+    const WATER: LiquidKey = 2;
+
+    #[test]
+    fn an_intake_fills_only_its_liquids_store_and_leaves_the_excess() {
+        let mut engine = OilEngine {
+            oil: LIQUID_STORED - 100,
+            water: 300,
+            ..OilEngine::default()
+        };
+        let mut intake = Held {
+            liquid: OIL,
+            amount: 250,
+            asleep: 1,
+            ..Held::default()
+        };
+        take_liquid(&mut engine, &mut intake, OIL, WATER);
+        assert_eq!(engine.oil, LIQUID_STORED);
+        assert_eq!(engine.water, 300);
+        assert_eq!(intake.liquid, OIL);
+        assert_eq!(intake.amount, 150);
+        assert_eq!(intake.asleep, 0, "taking liquid wakes the intake");
+    }
+
+    #[test]
+    fn a_water_intake_forgets_the_liquid_after_it_empties() {
+        let mut engine = OilEngine::default();
+        let mut intake = Held {
+            liquid: WATER,
+            amount: 250,
+            ..Held::default()
+        };
+        take_liquid(&mut engine, &mut intake, OIL, WATER);
+        assert_eq!(engine.oil, 0);
+        assert_eq!(engine.water, 250);
+        assert_eq!(intake.amount, 0);
+        assert_eq!(intake.liquid, NO_LIQUID);
+    }
+
+    #[test]
+    fn a_full_or_incompatible_store_leaves_the_intake_asleep() {
+        let mut engine = OilEngine {
+            oil: LIQUID_STORED,
+            ..OilEngine::default()
+        };
+        for liquid in [OIL, 3] {
+            let mut intake = Held {
+                liquid,
+                amount: 250,
+                asleep: 1,
+                ..Held::default()
+            };
+            let original = intake;
+            take_liquid(&mut engine, &mut intake, OIL, WATER);
+            assert_eq!(intake, original);
+            assert_eq!(engine.oil, LIQUID_STORED);
+            assert_eq!(engine.water, 0);
+        }
+    }
 }
