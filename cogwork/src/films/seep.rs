@@ -15,8 +15,9 @@ use crate::lib::{BlockState, Pos};
 use crate::oil::{OIL, OILY_DIRT};
 use crate::pump::PUMP;
 
-/// The pump, on the seep's puddle.
-pub const PUMP_AT: Pos = Pos::new(-32, 3, -13);
+/// The pump, on the seep's puddle: the puddle takes the top block of the ground there as
+/// seed 42 makes it.
+pub const PUMP_AT: Pos = Pos::new(-32, 8, -13);
 /// The seep's soaked ground, as far from the puddle along x and z, and its field: how far
 /// under the puddle the middle of its ball of oil lies, and the ball's radius.
 const SOAKED: [(i32, i32); 8] = [
@@ -43,7 +44,7 @@ const PATH_X: [i32; 2] = [-28, -15];
 /// pump's row, and the height of its top.
 const LEGS_EAST: i32 = 2;
 const LEGS_APART: i32 = 2;
-const DERRICK_TOP: i32 = 9;
+const DERRICK_TOP: i32 = PUMP_AT.y + 6;
 /// Blocks around the pump within which no tree is left standing, and within which the tall
 /// grass is mown, which hid the pump.
 const CLEARING: i32 = 9;

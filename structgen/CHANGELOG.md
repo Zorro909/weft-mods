@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 - 2026-12-11
+
+### Changed
+
+- Builds against Weft v26.12.1. Base renamed its stone to limestone, so plinths, streets and paving are cobbled limestone and limestone bricks, and white infill and sailcloth are white wool.
+
 ## 0.4.4 - 2026-11-28
 
 ### Changed

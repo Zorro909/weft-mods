@@ -15,7 +15,7 @@ const FURNITURE: &[&str] = &[
     "base:furnace",
     "base:crafting_table",
     "base:woodcutter",
-    "base:bed",
+    "base:white_bed",
 ];
 /// The values the game knows for the properties the kit writes. A value it doesn't know is
 /// dropped without a word, and the block stands as its default.

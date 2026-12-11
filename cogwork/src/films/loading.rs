@@ -8,7 +8,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use showcase_api::Set;
 use weft_sdk::ItemStack;
 
-use super::parts::{STONE_BRICKS, area};
+use super::parts::{LIMESTONE_BRICKS, area};
 use crate::lib::{BlockState, Pos};
 use crate::loading::{CUBOID_LENS, ULTRA_CUBOID_LOADER};
 
@@ -21,7 +21,7 @@ const MAST_FOOT: i32 = 0;
 
 pub fn build(set: &Set) {
     let mast = area(LOADER.with_y(MAST_FOOT), LOADER.add_y(-1));
-    set.fill(mast, BlockState::of(&STONE_BRICKS));
+    set.fill(mast, BlockState::of(&LIMESTONE_BRICKS));
     set.place(LOADER, BlockState::of(&ULTRA_CUBOID_LOADER));
 }
 

@@ -3,7 +3,7 @@
 //! the air above each cleared. The world grows no trees where a settlement stands: the engine
 //! keeps them out of a structure's box.
 
-use weft_sdk::*;
+use weft_sdk::Block;
 use weftkit::{BlockState, Pos};
 
 use super::grid::{Cell, Grid};
@@ -13,9 +13,9 @@ use super::shape::noise;
 static AIR: Block = Block::named("core:air");
 static GRAVEL: Block = Block::named("base:gravel");
 static DIRT: Block = Block::named("base:dirt");
-static COBBLESTONE: Block = Block::named("base:cobblestone");
-static MOSSY: Block = Block::named("base:mossy_cobblestone");
-static KERB: Block = Block::named("base:stone_bricks");
+static COBBLESTONE: Block = Block::named("base:cobbled_limestone");
+static MOSSY: Block = Block::named("base:mossy_cobbled_limestone");
+static KERB: Block = Block::named("base:limestone_bricks");
 static FARMLAND: Block = Block::named("base:farmland");
 static WHEAT: Block = Block::named("base:wheat");
 

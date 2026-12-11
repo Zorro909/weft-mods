@@ -3,7 +3,7 @@
 //! over it. Works for any mod, with films or without.
 
 use showcase_api::{Area, BlockState, Film, Pos, Set, Waiting, crane, flyby, orbit, screen, send};
-use weft_sdk::*;
+use weft_sdk::{Registry, World, block_name, block_of};
 
 /// Blocks between two plinths' middles.
 const SPACING: i32 = 3;
@@ -12,7 +12,7 @@ const TURN_SECS: f32 = 2.6;
 /// Seconds the gallery takes to fade in from black, and out to it.
 const FADE: f32 = 1.0;
 /// What the blocks stand on: the first of these that exists.
-const PLINTHS: [&str; 2] = ["base:stone_bricks", "base:stone"];
+const PLINTHS: [&str; 2] = ["base:limestone_bricks", "base:limestone"];
 
 /// Galleries on levelled ground, waiting to be built: by the mod they show.
 static WAITING: Waiting<String> = Waiting::new();

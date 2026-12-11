@@ -16,7 +16,7 @@ impl BlockState {
         BlockState(block.id())
     }
 
-    /// The block named `name` (`base:stone`) with its properties at their defaults, if a mod
+    /// The block named `name` (`base:limestone`) with its properties at their defaults, if a mod
     /// registered it.
     pub fn named(name: &str) -> Option<BlockState> {
         Block::lookup(name).map(BlockState)

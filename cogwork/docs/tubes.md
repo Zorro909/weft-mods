@@ -23,7 +23,7 @@ wgw       g = base:glass
 
 | Tube | Wall `w` |
 |---|---|
-| Stone | `#smooth_stone` |
+| Stone | `#smooth_rock` |
 | Timber | `#planks` |
 | Gilded | `#ingots/gold` |
 | Sorting | `#gems/diamond` |

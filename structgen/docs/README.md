@@ -59,7 +59,7 @@ workaround go.
    `Weft/crates/engine/src/template.rs`, `write_piece` in `Weft/crates/engine/src/features.rs`).
    So a town can't pave round its houses with a palette: structgen registers a paved copy of
    each building with ground in its box, `structgen:<name>/paved` and `.../right/paved` and so
-   on, whose `@ground` cells are slot `paving`, cobblestone (`src/buildings.rs`). Would go with:
+   on, whose `@ground` cells are slot `paving`, cobbled limestone (`src/buildings.rs`). Would go with:
    a palette that fills `ground` filling `@ground` cells too.
 3. **One palette per piece.** A piece of a plan takes one palette, and a palette can't build on
    another, so structgen registers one palette for every mix of a roof, a frame and an infill

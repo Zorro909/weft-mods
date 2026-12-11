@@ -58,7 +58,7 @@ const PADS: [Pad; 3] = [
         north: -10,
         east: 71,
         south: 5,
-        top: 0,
+        top: -4,
         surface: &GRASS,
     },
 ];

@@ -6,7 +6,7 @@
 use showcase_api::Set;
 use weft_sdk::Block;
 
-use super::parts::{GLOWSTONE, OAK_LOG, STONE_BRICKS, area};
+use super::parts::{GLOWSTONE, LIMESTONE_BRICKS, OAK_LOG, area};
 use crate::lib::{BlockState, Pos};
 
 /// The hall's ends along x, and how far its post rows stand from its axis along z.
@@ -33,7 +33,7 @@ pub fn build(set: &Set) {
         Pos::new(WEST, -1, -HALF_WIDTH),
         Pos::new(EAST, -1, HALF_WIDTH),
     );
-    set.fill(floor, BlockState::of(&STONE_BRICKS));
+    set.fill(floor, BlockState::of(&LIMESTONE_BRICKS));
     for (index, x) in posts().enumerate() {
         frame(set, x, index % 2 == 1);
     }
@@ -53,7 +53,7 @@ fn posts() -> impl Iterator<Item = i32> {
 /// `lit`.
 fn frame(set: &Set, x: i32, lit: bool) {
     for z in [-HALF_WIDTH, HALF_WIDTH] {
-        set.place(Pos::new(x, 0, z), BlockState::of(&STONE_BRICKS));
+        set.place(Pos::new(x, 0, z), BlockState::of(&LIMESTONE_BRICKS));
         let post = area(Pos::new(x, 1, z), Pos::new(x, BEAM - 1, z));
         set.fill(post, BlockState::of(&OAK_LOG));
     }

@@ -12,7 +12,7 @@ a structure's box: the trees there are the settlement's own.
 
 ## The buildings
 
-Every building is drawn in one style, Hearthwood: timber frames over cobblestone plinths,
+Every building is drawn in one style, Hearthwood: timber frames over cobbled limestone plinths,
 steep roofs, brick chimneys. Their roofs, frames and wall panels are
 [material slots](materials.md), so the same house is built of spruce in one place and of brick
 and birch in the next.
@@ -30,7 +30,7 @@ and birch in the next.
 
 Paths and streets come as tiles to lay side by side: village paths and cart tracks
 (`path_*`, `track_*`, 5 by 5) and town streets and squares (`street_*`, 7 by 7), in their
-slots' defaults, gravel and cobblestone. Nothing lays them yet; see the
+slots' defaults, gravel and cobbled limestone. Nothing lays them yet; see the
 [roadmap](../ROADMAP.md#paths-and-streets).
 
 Three of the buildings don't appear in the world yet: no settlement holds a `market_hall` or a
@@ -86,7 +86,7 @@ its own square.
    they meet the square, and its streets turn to gravel lanes, their kerbs to grass, where no
    building stands near; a lane leads out to its mill.
 5. **Materials.** A settlement takes one frame and panel for all its buildings and a roof for
-   each, from the few its kind has. A town's buildings stand in cobblestone: their ground is
+   each, from the few its kind has. A town's buildings stand in cobbled limestone: their ground is
    paved (not its trees' or its mill's).
 6. **Chests.** One building with chests, half the time two, has them filled: bread, apples,
    wheat and torches, coal, iron or flint, now and then gold or arrows.

@@ -43,7 +43,7 @@ block goes only where the column has no top block, from a palette too: no palett
 
 So a town paves round its buildings with copies of them instead (`src/buildings.rs`):
 `structgen:hof/paved`, `structgen:hof/right/paved` and so on, whose `@ground` cells are slot
-`paving`, cobblestone unless a palette fills it.
+`paving`, cobbled limestone unless a palette fills it.
 
 ## This mod's slots
 
@@ -59,22 +59,22 @@ palette restyles any of them. A building may give a slot its own default: a barn
 | `frame/log` | oak log | the timber frame: posts and beams |
 | `wall/infill` | birch planks | the panels between the frame |
 | `gable` | spruce planks | boarding in the gable ends |
-| `plinth` | cobblestone | plinths and stone walls |
-| `plinth/corner` | stone bricks | corners of the stone work |
-| `plinth/stair`, `plinth/slab` | cobblestone stairs, slab | steps and ledges |
+| `plinth` | cobbled limestone | plinths and stone walls |
+| `plinth/corner` | limestone bricks | corners of the stone work |
+| `plinth/stair`, `plinth/slab` | cobbled limestone stairs, slab | steps and ledges |
 | `floor` | spruce planks | floors |
 | `trim/stair`, `trim/slab` | spruce stairs, slab | window sills, brackets, furniture |
 | `window` | glass | windows |
 | `chimney` | bricks | chimneys |
 | `light` | torch | lights |
 | `ground` | grass | where the column has no top block: see [The ground](#the-ground) |
-| `paving` | cobblestone | only in the paved copies: a town's paving round a building |
+| `paving` | cobbled limestone | only in the paved copies: a town's paving round a building |
 | `path/surface`, `path/worn` | gravel, dirt | a village path tile, and its worn patches and cart ruts |
-| `path/step` | cobblestone stairs | the step where a path rises |
-| `street/paving`, `street/patch` | cobblestone, mossy cobblestone | a town street tile, and its worn patches |
-| `street/kerb` | stone bricks | kerbs, and the lattice of a square |
-| `street/gutter` | stone brick slab | the gutter down a street's middle |
-| `street/step` | stone brick stairs | the steps where a street rises |
+| `path/step` | cobbled limestone stairs | the step where a path rises |
+| `street/paving`, `street/patch` | cobbled limestone, mossy cobbled limestone | a town street tile, and its worn patches |
+| `street/kerb` | limestone bricks | kerbs, and the lattice of a square |
+| `street/gutter` | limestone brick slab | the gutter down a street's middle |
+| `street/step` | limestone brick stairs | the steps where a street rises |
 
 ## Styles
 

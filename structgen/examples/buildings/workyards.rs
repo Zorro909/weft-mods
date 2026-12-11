@@ -161,8 +161,8 @@ fn stock_ground_floor(d: &mut Draft) {
 
 /// Sacks of wool, chests and crates in the loft, and lights.
 fn stock_loft(d: &mut Draft) {
-    d.fill([7, 5, 6], [8, 5, 7], "base:wool");
-    d.set([8, 6, 6], "base:wool");
+    d.fill([7, 5, 6], [8, 5, 7], "base:white_wool");
+    d.set([8, 6, 6], "base:white_wool");
     d.set([2, 5, 13], "base:chest[facing=east]");
     d.set([2, 5, 14], "base:chest[facing=east]");
     d.fill([8, 5, 12], [8, 5, 14], "base:spruce_planks");
