@@ -4,7 +4,7 @@
 result = "stone_tube"
 count = 8
 pattern = ["wgw"]
-key = { w = "#smooth_stone", g = "base:glass" }
+key = { w = "#smooth_rock", g = "base:glass" }
 
 [[shaped]]
 result = "timber_tube"

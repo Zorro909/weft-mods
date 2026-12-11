@@ -8,7 +8,7 @@ use showcase_api::Set;
 use weft_sdk::{Dir, Item, ItemStack, Output};
 
 use super::ground::ground_top;
-use super::parts::{COBBLESTONE, engine, fuel};
+use super::parts::{COBBLED_LIMESTONE, engine, fuel};
 use crate::leveler::LEVELER;
 use crate::lib::{BlockState, Pos};
 use crate::markers::SURVEY_MARKER;
@@ -16,7 +16,7 @@ use crate::markers::SURVEY_MARKER;
 /// The height the markers and the leveler stand at: the ground ends a block below it once the
 /// leveler is done. The crest stands a block or two above that, the east side two or three
 /// below.
-const HEIGHT: i32 = 0;
+const HEIGHT: i32 = -6;
 /// The marked square, x 42 to 50 and z 9 to 17: its corner marker, and the two along it.
 const CORNER: Pos = Pos::new(50, HEIGHT, 9);
 const MARKERS: [Pos; 3] = [CORNER, Pos::new(42, HEIGHT, 9), Pos::new(50, HEIGHT, 17)];
@@ -46,7 +46,7 @@ pub fn build(set: &Set) {
 fn post(set: &Set, at: Pos) {
     let ground = ground_top(set, at.x, at.z);
     for y in ground + 1..at.y {
-        set.place(at.with_y(y), BlockState::of(&COBBLESTONE));
+        set.place(at.with_y(y), BlockState::of(&COBBLED_LIMESTONE));
     }
     for y in at.y..=ground + 1 {
         set.place(at.with_y(y), BlockState::AIR);

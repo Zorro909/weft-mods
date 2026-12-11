@@ -13,8 +13,8 @@ use crate::tube::STONE_TUBE;
 
 pub static CHEST: Block = Block::named("base:chest");
 pub static OAK_LOG: Block = Block::named("base:oak_log");
-pub static STONE_BRICKS: Block = Block::named("base:stone_bricks");
-pub static COBBLESTONE: Block = Block::named("base:cobblestone");
+pub static LIMESTONE_BRICKS: Block = Block::named("base:limestone_bricks");
+pub static COBBLED_LIMESTONE: Block = Block::named("base:cobbled_limestone");
 pub static GLOWSTONE: Block = Block::named("base:glowstone");
 pub static GRAVEL: Block = Block::named("base:gravel");
 pub static GRASS: Block = Block::named("base:grass");

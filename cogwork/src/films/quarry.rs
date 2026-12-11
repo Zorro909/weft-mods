@@ -20,7 +20,7 @@ pub const DIGGER: Pos = Pos::new(33, 0, 2);
 const MINING_Y: i32 = -70;
 const PIT_DEPTH: i32 = DIGGER.y + SITE.y - WORKS_DOWN - MINING_Y - 1;
 /// The one that builds its frame while the camera watches, and the sides its engines are on.
-const BUILDER: Pos = Pos::new(64, 1, 3);
+const BUILDER: Pos = Pos::new(64, -3, 3);
 const BUILDER_ENGINES: [Dir; 2] = [Dir::Up, Dir::East];
 /// How far behind an excavator the middle of its 9 by 9 area lies.
 const AREA_BEHIND: i32 = 6;
@@ -32,6 +32,20 @@ pub const RAISED: Pos = Pos::new(BUILDER.x, BUILDER.y + 1, BUILDER.z - AREA_BEHI
 /// Where the digger's output is sorted, west of it in its own row, and the gilded stretch of
 /// the tubes between, along x.
 pub const SORTER: Pos = Pos::new(26, 0, DIGGER.z);
+/// What the sorting tube sends north and south, the rest going west: north the cobbled stone
+/// of each rock base lays under the ground, as the digger starts down among granite.
+const SORTED: [(Dir, &[&str]); 2] = [
+    (
+        Dir::North,
+        &[
+            "base:cobbled_limestone",
+            "base:cobbled_granite",
+            "base:cobbled_marble",
+            "base:cobbled_basalt",
+        ],
+    ),
+    (Dir::South, &["base:dirt"]),
+];
 const GILDED_X: [i32; 2] = [28, 30];
 /// The shaft from the hall: the row it leaves the hall in, and the column it turns north in
 /// to reach the digger's east side.
@@ -74,7 +88,7 @@ fn frame_and_pit(set: &Set) {
 }
 
 /// From the digger's west side along its row to the sorting tube, which has a chest on three
-/// sides: cobblestone north, dirt south, the rest west.
+/// sides: cobbled stone north, dirt south, the rest west.
 fn output_line(set: &Set) {
     let on_row = |x: i32| Pos::new(x, 0, DIGGER.z);
     tubes(set, SORTER.toward(Dir::East), DIGGER.toward(Dir::West));
@@ -90,12 +104,13 @@ fn output_line(set: &Set) {
 /// in; it waits for the shaft to turn.
 pub fn start(set: &Set) {
     mine(set);
-    let samples = [(Dir::North, "base:cobblestone"), (Dir::South, "base:dirt")];
     let world = set.world();
     let sorter = world.block_instance(set.at(SORTER));
-    for (side, item) in samples {
-        if let Some(item) = Item::lookup(item) {
-            set_sample(&world, sorter, side.face() * ROW as u32, item);
+    for (side, items) in SORTED {
+        for (cell, item) in (0..).zip(items) {
+            if let Some(item) = Item::lookup(item) {
+                set_sample(&world, sorter, side.face() * ROW as u32 + cell, item);
+            }
         }
     }
 }

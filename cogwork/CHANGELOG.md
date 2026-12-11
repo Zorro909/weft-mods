@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 - 2026-12-11
+
+### Changed
+
+- Builds against Weft v26.12.1. Stone tubes are made from any smooth stone (`#smooth_rock`): smooth limestone, basalt, marble, sandstone or granite. Stone cogs and ember engines take any cobbled stone.
+
 ## 0.4.4 - 2026-11-28
 
 ### Changed
