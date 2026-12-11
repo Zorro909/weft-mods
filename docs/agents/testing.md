@@ -20,20 +20,21 @@ From inside `Weft/`, with your mods installed (they load for every test):
 ../tools/run-headless.sh --gpu 0000:0f:00.0 -- target/release/weft --test all
 ```
 
-- `--test <name>` runs one test and `--test list` names them. The exit code is the number of failures, `Weft/run/test-reports/report.txt` has each result, and the whole run takes about six minutes.
+- `--test <name>` runs one test and `--test list` names them. The exit code is the number of failures, `Weft/run/test-reports/report.txt` has each result, and the whole run takes about seven minutes.
 - `run-headless.sh` runs the game in a compositor without a monitor, so nothing opens on your user's desktop. `--gpu` picks the card by PCI address: this machine has two identical ones, `0000:0f:00.0` and `0000:03:00.0`, for two runs side by side.
 - Keep its defaults. At `--hz 60`, `edit_while_loading` times out. If using `--run-dir`, put it inside `Weft/` so `names_translated` can find base's lang files.
 - To compare with the game's own mods, add `--jobs 1 --off cogwork,structgen,showcase`. Parallel test jobs don't forward `--off`, and a separate run folder still picks up mods installed in `Weft/run/mods/`.
+- A run far slower than that, with failures all over, means the game drew in software: each job's log (`Weft/run/test-jobs/<n>/logs/latest.log`) then says `[vulkan] GPU: llvmpipe`. On this machine AMD's ROCm libdrm shadows the one Mesa needs; run with `LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu`.
 - Where weston is missing, `MESA_VK_WSI_DEBUG=sw xvfb-run -a -s "-screen 0 640x480x24" target/release/weft --test all` works, slower.
 
 ### Known failures
 
-At Weft v26.11.8, checked individually with and without this repository's mods:
+At Weft v26.12.1, checked individually with and without this repository's mods:
 
 | Test | What happens |
 |---|---|
-| `dimensions` | Fails with and without the mods. After visiting the test dimensions, `find 160 base:water` finds no water in the overworld. |
-| `sky` | Fails with Structgen loaded: "a sunset on its side: 0.016, away 0.000". Passes with Structgen disabled. |
+| `models` | Now and then "the bow holds its last frame", with and without the mods; passes when run again. |
+| `surface_placement` | In a whole run, three jobs at once, "timed out waiting for flying beside the slab". Passes alone, with and without the mods. |
 
 A run with these failures passes the mod check. For any other failure, rerun the test alone and with this repository's mods disabled before calling it a regression or a flake.
 
