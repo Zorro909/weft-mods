@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use weft_sdk::*;
+use weft_sdk::{Palette, Registry};
 
 /// Roof styles: each name and the block the roof is of, its stairs and slabs too.
 const ROOFS: &[(&str, &str)] = &[
@@ -16,7 +16,7 @@ const ROOFS: &[(&str, &str)] = &[
     ("oak_roof", "base:oak_planks"),
     ("birch_roof", "base:birch_planks"),
     ("brick_roof", "base:bricks"),
-    ("stone_roof", "base:cobblestone"),
+    ("stone_roof", "base:cobbled_limestone"),
 ];
 /// Frame styles: the logs of the timber frame.
 const FRAMES: &[(&str, &str)] = &[
@@ -29,7 +29,7 @@ const INFILLS: &[(&str, &str)] = &[
     ("birch_infill", "base:birch_planks"),
     ("oak_infill", "base:oak_planks"),
     ("spruce_infill", "base:spruce_planks"),
-    ("white_infill", "base:wool"),
+    ("white_infill", "base:white_wool"),
 ];
 
 /// By name, every palette `register` made.

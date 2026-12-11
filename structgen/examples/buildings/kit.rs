@@ -16,10 +16,10 @@ pub const SLOTS: &[(&str, &str)] = &[
     ("frame/log", "base:oak_log"),
     ("wall/infill", "base:birch_planks"),
     ("gable", "base:spruce_planks"),
-    ("plinth", "base:cobblestone"),
-    ("plinth/corner", "base:stone_bricks"),
-    ("plinth/stair", "base:cobblestone_stairs"),
-    ("plinth/slab", "base:cobblestone_slab"),
+    ("plinth", "base:cobbled_limestone"),
+    ("plinth/corner", "base:limestone_bricks"),
+    ("plinth/stair", "base:cobbled_limestone_stairs"),
+    ("plinth/slab", "base:cobbled_limestone_slab"),
     ("floor", "base:spruce_planks"),
     ("trim/stair", "base:spruce_planks_stairs"),
     ("trim/slab", "base:spruce_planks_slab"),
@@ -29,12 +29,12 @@ pub const SLOTS: &[(&str, &str)] = &[
     ("ground", "base:grass"),
     ("path/surface", "base:gravel"),
     ("path/worn", "base:dirt"),
-    ("path/step", "base:cobblestone_stairs"),
-    ("street/paving", "base:cobblestone"),
-    ("street/patch", "base:mossy_cobblestone"),
-    ("street/kerb", "base:stone_bricks"),
-    ("street/gutter", "base:stone_bricks_slab"),
-    ("street/step", "base:stone_bricks_stairs"),
+    ("path/step", "base:cobbled_limestone_stairs"),
+    ("street/paving", "base:cobbled_limestone"),
+    ("street/patch", "base:mossy_cobbled_limestone"),
+    ("street/kerb", "base:limestone_bricks"),
+    ("street/gutter", "base:limestone_bricks_slab"),
+    ("street/step", "base:limestone_bricks_stairs"),
 ];
 
 /// Slot `name` as a block name.
@@ -88,7 +88,7 @@ pub fn side_windows(d: &mut Draft, x: [usize; 2], y: usize, height: usize, zs: &
 /// that reaches from its foot's cell into the head's, which the structure leaves air for it, as
 /// the game's own `/structure save` does.
 pub fn bed(d: &mut Draft, foot: [usize; 3], facing: &str) {
-    d.set(foot, &format!("base:bed[facing={facing}]"));
+    d.set(foot, &format!("base:white_bed[facing={facing}]"));
     if let Some(head) = step(foot, opposite(facing)) {
         d.set(head, AIR);
     }
@@ -276,7 +276,11 @@ mod tests {
     fn a_bed_is_written_in_its_foot_cell_alone() {
         let mut room = Draft::new([3, 1, 3]);
         bed(&mut room, [1, 0, 1], "north");
-        assert_eq!(room.get([1, 0, 1]), "base:bed[facing=north]", "the foot");
+        assert_eq!(
+            room.get([1, 0, 1]),
+            "base:white_bed[facing=north]",
+            "the foot"
+        );
         assert_eq!(
             room.get([1, 0, 2]),
             AIR,

@@ -34,7 +34,7 @@ The tiles are drawn (`examples/buildings/paths.rs` and `streets.rs`, sample layo
 a grid of 7, with corners, tees, crossings, ends, slopes and the pieces where one gives way to
 another. The settlements draw their roads as curves instead (`src/settlement/`), which looks
 older; the tiles remain for a planned grid, such as a walled town's. They have no styles now and
-show their slots' defaults, gravel and cobblestone: laying them would want palettes for dirt
+show their slots' defaults, gravel and cobbled limestone: laying them would want palettes for dirt
 paths and stone, brick or sandstone streets again.
 
 ## What the sketched settlements show
