@@ -3,6 +3,10 @@
 Every block and item of Cogwork, what it does, what it costs and how it is made. For a
 short overview of the mod, see the [README](../README.md).
 
+The [showcase film](../README.md#showcase-film) follows a working set from hand tools to
+the Gantry Excavator. It starts with supplies in place. For the materials and setup each
+machine needs in your own world, see the pages below.
+
 ## Pages
 
 | Page | Covers |

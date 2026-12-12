@@ -170,9 +170,12 @@ fn use_anvil(click: &mut Use) -> bool {
     } else if held.item == STEEL_BLOOM.id() {
         lay(&world, player, slot, held, &mut forging)
     } else if held.item == FORGE_HAMMER.id() {
-        let Some(status) = strike(&world, pos, player, slot, held, &mut forging) else {
+        let Some(status) = strike(&world, pos, &mut forging) else {
             return true;
         };
+        if status != Status::Empty && !world.creative(player) {
+            world.inventory(player).set(slot, held.add_wear(1));
+        }
         status
     } else {
         return false;
@@ -208,16 +211,8 @@ fn take_back(world: &World, player: u64, forging: &mut Forging) -> Status {
     Status::Taken
 }
 
-/// Strikes the anvil at `pos` with the hammer `player` holds in `slot`, wearing it; none while
-/// the last strike still rings.
-fn strike(
-    world: &World,
-    pos: Pos,
-    player: u64,
-    slot: u32,
-    held: ItemStack,
-    forging: &mut Forging,
-) -> Option<Status> {
+/// Strikes the bloom, returning no status while the previous blow still rings.
+pub(crate) fn strike(world: &World, pos: Pos, forging: &mut Forging) -> Option<Status> {
     let now = world.game_time();
     if now < forging.struck_at + STRIKE_TICKS {
         return None;
@@ -227,9 +222,6 @@ fn strike(
         return Some(status);
     }
     forging.struck_at = now;
-    if !world.creative(player) {
-        world.inventory(player).set(slot, held.add_wear(1));
-    }
     let face = pos.floor_middle() + Vec3::new(0.0, FACE_HEIGHT, 0.0);
     world.play_sound(&crate::sounds::ANVIL_CLANG, face, 1.0);
     let burst = world.spawn_particles(&SPARK, face).count(SPARKS);

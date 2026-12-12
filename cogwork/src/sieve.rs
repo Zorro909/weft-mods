@@ -212,7 +212,7 @@ fn use_sieve(click: &mut Use) -> bool {
 
 /// Shakes the sieve at `pos` once, unless its tray is still shaking from the last time; the
 /// last shake pops out what its load sifts into.
-fn shake(world: &World, pos: Pos, sift: &mut Sift) -> Status {
+pub(crate) fn shake(world: &World, pos: Pos, sift: &mut Sift) -> Status {
     let now = world.game_time();
     if now < sift.shaken_at + SHAKE_TICKS {
         return Status::Shaking;

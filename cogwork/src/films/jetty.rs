@@ -1,6 +1,6 @@
 //! The jetty on the lake north of the hall, out from the shore: oak planks on piles, and at its
 //! head, in four blocks of water, a pump over a gap in the planks, lowering its hose into the
-//! lake. A cuboid loader stands on a stone post at the jetty's landward foot keeping that remote
+//! lake. A cuboid loader stands on the deck at the jetty's landward foot keeping that remote
 //! cube loaded. Its line of liquid tubes runs back along the jetty and up the bank into the
 //! hall's water tank, branching west at the shore to Pad R's refinery cooling tank.
 
@@ -23,8 +23,8 @@ const MIDDLE_X: i32 = 12;
 const DECK: i32 = -12;
 const HEAD_Z: i32 = -25;
 const FOOT_Z: i32 = -15;
-/// The pump, a block in from the head, standing over the gap in the planks.
-pub const PUMP_AT: Pos = Pos::new(MIDDLE_X, DECK + 1, HEAD_Z + 1);
+/// Lift the pump two blocks above the deck so the hose shows between its supports.
+pub const PUMP_AT: Pos = Pos::new(MIDDLE_X, DECK + 3, HEAD_Z + 1);
 /// Cuboid loader standing directly on the jetty's landward oak deck (no plinth).
 pub const SMALL_LOADER: Pos = Pos::new(MIDDLE_X - 1, DECK + 1, FOOT_Z);
 /// The sides of the pump its engines stand on; its line leaves it to the south.
@@ -40,7 +40,7 @@ const LINE_TOP: i32 = 1 - WORKS_DOWN;
 const TANK_FULL: [u32; 2] = [2, 3];
 
 /// Look targets and handoff point leaving the jetty toward the oil seep.
-pub const JETTY_PUMP_LOOK: [f64; 3] = above(PUMP_AT, 0.0);
+pub const JETTY_PUMP_LOOK: [f64; 3] = above(PUMP_AT, -0.75);
 pub const SMALL_LOADER_LOOK: [f64; 3] = above(SMALL_LOADER, 0.0);
 pub const PAST_JETTY: [f64; 3] = [-7.0, -3.8, -13.5];
 const WORKS_LOOK: [f64; 3] = lowered([22.0, 0.0, -8.0]);
@@ -57,13 +57,22 @@ pub fn build(set: &Set) {
             set.fill(pile, BlockState::of(&OAK_LOG));
         }
     }
-    set.place(PUMP_AT.toward(Dir::Down), BlockState::AIR);
+    set.place(PUMP_AT.add_y(-3), BlockState::AIR);
+    for side in [Dir::East, Dir::West] {
+        let post = PUMP_AT.toward(side);
+        set.fill(
+            area(post.add_y(-2), post.add_y(-1)),
+            BlockState::of(&OAK_LOG),
+        );
+    }
     set.place(PUMP_AT, BlockState::of(&PUMP));
     for side in ENGINE_SIDES {
         engine(set, PUMP_AT.toward(side), side.opposite());
     }
     set.place(SMALL_LOADER, BlockState::of(&CUBOID_LOADER));
     liquid_tubes(set, &over_ground(set, &route(&LINE)));
+    let outlet = PUMP_AT.toward(Dir::South);
+    liquid_tubes(set, &[outlet, outlet.add_y(-1), outlet.add_y(-2)]);
 }
 
 /// Lights the pump's engines, with the water line and the hall's tank already holding what it
@@ -91,9 +100,9 @@ fn line(set: &Set, corners: &[(i32, i32)]) -> Vec<Pos> {
 /// Fades into Part 2 high over the lake, sweeps low past the lake pump and pauses smoothly past
 /// the shore cuboid loader on the way to the oil seep.
 pub fn shots(film: Film) -> Film {
-    let approach = [[38.0, 19.0, -78.0], [27.0, 6.0, -56.0], [17.0, -3.0, -39.0]];
-    let round_jetty = [[17.0, -3.0, -39.0], [7.5, -7.0, -30.5], [4.0, -6.5, -22.5]];
-    let to_loader = [[4.0, -6.5, -22.5], [1.5, -6.0, -18.5], [-1.0, -5.2, -16.5]];
+    let approach = [[38.0, 19.0, -78.0], [27.0, 9.0, -56.0], [17.0, 1.8, -39.0]];
+    let round_jetty = [[17.0, 1.8, -39.0], [12.5, -8.65, -28.5], [8.0, -8.0, -22.5]];
+    let to_loader = [[8.0, -8.0, -22.5], [1.5, -6.0, -18.5], [-1.0, -5.2, -16.5]];
     let past_loader = [[-1.0, -5.2, -16.5], [-4.0, -4.5, -15.0], PAST_JETTY];
     film.cue("noon_2")
         .fade_in(1.5)
@@ -103,19 +112,20 @@ pub fn shots(film: Film) -> Film {
                 .ease(speeds(5.0, 5.0))
                 .secs(8.0),
         )
-        .title("cogwork.film.water", 5.0)
+        .cue("pump_lake")
+        .title("cogwork.film.water", 6.5)
         .shot(
             flyby(&round_jetty)
                 .look_at(JETTY_PUMP_LOOK)
-                .ease(speeds(5.0, 3.0))
-                .secs(5.5),
+                .ease(speeds(5.0, 2.0))
+                .secs(8.5),
         )
         .title("cogwork.film.t4_small_loader", 3.0)
         .shot(
             flyby(&to_loader)
                 .look(Look::Pan(JETTY_PUMP_LOOK, SMALL_LOADER_LOOK))
-                .ease(speeds(3.0, 3.0))
-                .secs(3.2),
+                .ease(speeds(2.0, 3.0))
+                .secs(4.5),
         )
         .menu("cogwork:cuboid_loader", SMALL_LOADER, 3.2)
         .shot(

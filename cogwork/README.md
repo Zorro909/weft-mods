@@ -294,18 +294,18 @@ by hand has to be changed there too.
 
 ## Showcase film
 
-With the `showcase` feature, cogwork brings a film for the [showcase](../showcase) mod: a small
-oil works built into the meadow by the lake north of seed 42's spawn. A pump on a jetty draws
-water, another bores down from an oil seep to its field, and liquid tubes carry both into an
-open hall, where a timber liquid tube lifts the oil out of its tank into the oil engine. The
-engine's torque shafts drive a two-bench assembly line and an excavator, whose output a sorting
-tube parts. Beyond them a leveler takes its area from survey markers and cuts a knoll flat once
-the tuning wrench turns its engines to it, and a second excavator puts up its frame. A cuboid
-loader by the hall keeps it all running, shown through the cuboid lens. Record it with
-`tools/showcase.sh cogwork:showcase -- --view 32`, or play it in game with
-`/showcase play cogwork:showcase`. The set is written for that seed and a fresh world: the film
-builds it at fixed coordinates by that lake, so start it within view of spawn.
-Without the feature, none of this is compiled in, and showcase is not a dependency.
+With the `showcase` feature, the [showcase](../showcase) mod can play a tour of Cogwork
+in the meadow by the lake north of spawn. Watch the sieve, millstone and bellows at the
+timber camp, follow the quarries through iron, steel and steam, then cross the lake to the
+oil works. The camera follows the refinery products into the engine hall and the plastics
+and acid lines. The tour ends with a deep dig, a survey, a composite frame going up and
+a view through the cuboid lens.
+
+The film stocks machines and primes fluid lines so you can see them working as the camera
+arrives. It builds at fixed coordinates in a fresh world on seed 42. Record it with
+`tools/showcase.sh cogwork:showcase -- --view 32`, or start it near spawn with
+`/showcase play cogwork:showcase`. Without the feature, the film and its dependency on
+showcase are left out.
 
 ## Status
 

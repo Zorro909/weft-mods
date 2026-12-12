@@ -213,7 +213,7 @@ fn take_out(world: &World, player: u64, mill: &mut Mill) -> bool {
 }
 
 /// Turns the runner once for `player`, unless it is still going round from the last turn.
-fn turn(world: &World, player: u64, pos: Pos, mill: &mut Mill) -> bool {
+pub(crate) fn turn(world: &World, player: u64, pos: Pos, mill: &mut Mill) -> bool {
     let now = world.game_time();
     if now < mill.turned_at + runner::TURN_TICKS {
         return true;

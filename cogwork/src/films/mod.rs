@@ -130,7 +130,18 @@ pub fn register(r: &mut Registry) {
     let build = |set: &Set| from_site(set.origin(), showcase(&on_site(set)));
     film(r, "showcase", build)
         .on_cue("start", at_site(start))
+        .on_cue("shake", at_works(timber_camp::shake))
+        .on_cue("grind", at_works(timber_camp::grind))
+        .on_cue("squeeze", at_works(timber_camp::squeeze))
+        .on_cue("iron", at_works(iron_yard::start))
+        .on_cue("foundry", at_works(foundry::start))
+        .on_cue("forge", at_works(foundry::forge))
+        .on_cue("boil", at_works(foundry::boil))
+        .on_cue("flotation", at_works(flotation_yard::start))
+        .on_cue("crank", at_works(flotation_yard::crank))
+        .on_cue("thump", at_works(leveling::start_thumper))
         .on_cue("noon_1", at_site(parts::noon))
+        .on_cue("pump_lake", at_site(jetty::pump))
         .on_cue("noon_2", at_site(parts::noon))
         .on_cue("noon_3", at_site(parts::noon))
         .on_cue("start_refinery", at_works(refinery_yard::start))
@@ -148,20 +159,15 @@ pub fn register(r: &mut Registry) {
     signals::register(r);
 }
 
-/// Starts Part 1 and the northern water pump and pre-stocked campus machinery at t = 0.
+/// Stock the camp and the campus stores once their block instances exist.
 fn start(set: &Set) {
     kit::pack(set);
-    jetty::pump(set);
     let works = works(set);
     timber_camp::start(&works);
-    iron_yard::start(&works);
-    foundry::start(&works);
-    flotation_yard::start(&works);
     seep::prefill_line(&works);
     engine_bay::stock_oil(&works);
     crafting::start(&works);
     quarry::start(&works);
-    leveling::start_thumper(&works);
 }
 
 /// Seals the oil engine controller, lifts diesel into it, and watches for it to start running.
@@ -181,6 +187,14 @@ fn raise_frame(set: &Set) {
 fn lens(set: &Set) {
     leveling::regrass_cut(set);
     loading::lens(&works(set));
+}
+
+/// Pause on a hand tool for the player actions, spaced by its real cooldown.
+fn strokes(mut film: Film, action: &str, count: u32, interval: f32) -> Film {
+    for _ in 0..count {
+        film = film.cue(action).wait(interval);
+    }
+    film
 }
 
 fn showcase(set: &Set) -> Film {
@@ -221,4 +235,68 @@ fn showcase(set: &Set) -> Film {
     let film = leveling::shots(film);
     let film = quarry::framing_shots(film);
     loading::shots(film)
+}
+
+#[cfg(test)]
+mod tests {
+    use showcase_api::Step;
+
+    use super::*;
+
+    #[test]
+    fn hand_tools_are_worked_while_the_camera_is_there() {
+        let shots = timber_camp::shots(Film::new());
+        let shots = foundry::shots(shots);
+        let shots = flotation_yard::shots(shots);
+        for (caption, action, required) in [
+            ("t0_hand", "shake", 4),
+            ("t0_mill", "grind", 6),
+            ("t0_bellows", "squeeze", 3),
+            ("t2_anvil", "forge", 5),
+            ("t3_core", "crank", 5),
+        ] {
+            let title = format!("cogwork.film.{caption}");
+            let count = shots
+                .steps
+                .iter()
+                .skip_while(|step| !matches!(step, Step::Title { key, .. } if key == &title))
+                .skip(1)
+                .take_while(|step| !matches!(step, Step::Shot(_) | Step::Title { .. }))
+                .filter(|step| matches!(step, Step::Cue(name) if name == action))
+                .count();
+            assert_eq!(count, required, "{action} strokes before moving on");
+        }
+    }
+
+    #[test]
+    fn the_firebox_is_still_boiling_on_screen() {
+        // An empty boiler holds ten seconds of steam even if none leaves.
+        let film = foundry::shots(Film::new());
+        assert!(through_menu(film, "boil", "cogwork:firebox") < 10.0);
+    }
+
+    #[test]
+    fn the_thumper_is_still_surveying_on_screen() {
+        // A 50,000 energy survey takes at least 31 seconds on two 40/tick engines.
+        let film = leveling::shots(Film::new());
+        assert!(through_menu(film, "thump", "cogwork:seismic_thumper") < 31.0);
+    }
+
+    fn through_menu(film: Film, cue: &str, screen: &str) -> f32 {
+        let mut seconds = 0.0;
+        let mut started = None;
+        for step in film.steps {
+            match step {
+                Step::Cue(name) if name == cue => started = Some(seconds),
+                Step::Shot(shot) => seconds += shot.secs,
+                Step::Wait(secs) => seconds += secs,
+                Step::Menu { menu, secs, .. } if menu == screen => {
+                    let start = started.unwrap_or_else(|| panic!("missing {cue} before {screen}"));
+                    return seconds + secs - start;
+                }
+                _ => {}
+            }
+        }
+        panic!("no {screen} screen");
+    }
 }

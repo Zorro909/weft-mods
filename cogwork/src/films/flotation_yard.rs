@@ -226,6 +226,14 @@ pub fn start(set: &Set) {
     );
 }
 
+pub fn crank(set: &Set) {
+    let world = set.world();
+    let pos = set.at(CORE_DRILL_AT);
+    if let Some(core) = world.component_mut(world.block_instance(pos), &crate::core_drill::CORE) {
+        crate::core_drill::turn(&world, set.player(), pos, core);
+    }
+}
+
 /// Glides across the open gravel past the core drill, Steel Excavator, flotation cell and
 /// clarifiers before fading out Part 1.
 pub fn shots(film: Film) -> Film {
@@ -235,7 +243,7 @@ pub fn shots(film: Film) -> Film {
     let float_look = lowered(above(FLOTATION_AT, 0.2));
     let clarifier_look = lowered([64.0, f + 0.5, 32.5]);
 
-    let at_core = lowered([44.0, f + 2.3, 37.2]);
+    let at_core = lowered([44.0, f + 1.85, 35.8]);
     let at_steel = lowered([53.5, f + 5.2, 38.4]);
     let past_sw_corner = [at_core, lowered([48.2, f + 4.4, 38.2]), at_steel];
     let to_float = lowered([59.6, f + 3.2, 37.8]);
@@ -244,13 +252,15 @@ pub fn shots(film: Film) -> Film {
     let at_clarifier = lowered([63.8, f + 2.3, 37.2]);
     let end_eye = lowered([65.0, f + 2.4, 37.2]);
 
-    film.title("cogwork.film.t3_core", 3.8)
+    let film = film
         .shot(
             dolly(foundry::END_EYE, at_core)
                 .look(Look::Pan(foundry::END_LOOK, core_look))
-                .ease(speeds(1.0, 0.9))
+                .ease(speeds(1.0, 0.0))
                 .secs(4.2),
         )
+        .title("cogwork.film.t3_core", 3.8);
+    super::strokes(film, "crank", 5, 0.8)
         .title("cogwork.film.t3_steel", 5.5)
         .shot(
             flyby(&past_sw_corner)

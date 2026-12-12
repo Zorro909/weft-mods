@@ -14,6 +14,8 @@ mod driven;
 mod hand;
 
 pub use driven::BLAST_DRAW;
+#[cfg(feature = "showcase")]
+pub(crate) use hand::squeeze;
 use weft_sdk::{
     Block, BlockBuilder, Facings, Holder, Modify, Output, Particle, Registry, Toward, Vec3, World,
     phase, tool_tier,

@@ -107,6 +107,11 @@ pub fn build(set: &Set) {
 
 /// Asphalt avenue along Pad R's south front and along the south side of the hall to Pad P.
 fn asphalt_road(set: &Set) {
+    // A paved loading bay joins the road to the tar tank, in view below the taps.
+    set.fill(
+        area(Pos::new(-12, -1, -3), Pos::new(-8, -1, 0)),
+        BlockState::of(&ASPHALT),
+    );
     set.fill(
         area(Pos::new(-20, -1, 1), Pos::new(-6, -1, 2)),
         BlockState::of(&ASPHALT),

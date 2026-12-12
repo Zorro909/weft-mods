@@ -137,7 +137,10 @@ fn steam_plant(set: &Set) {
     );
     // Steel block base flush beneath the trip hammer; hammer faces east so ingots eject directly
     // into its east output tube and chest at z = 31.
-    set.place(HAMMER_AT.add_y(-1), BlockState::of(&STEEL_BLOCK));
+    set.fill(
+        area(HAMMER_AT.add_y(-1).add_x(-1), HAMMER_AT.add_y(-1).add_z(1)),
+        BlockState::of(&STEEL_BLOCK),
+    );
     set.place(HAMMER_AT, TRIP_HAMMER.with(&[("facing", "east")]).into());
     tubes(set, Pos::new(37, FLOOR, 33), Pos::new(37, FLOOR, 32));
     set.place(HAMMER_CHEST, BlockState::of(&CHEST));
@@ -168,8 +171,7 @@ fn steam_line() -> Vec<Pos> {
     blocks
 }
 
-/// Stocks the coke oven, blast furnace, forge anvil, boiler and trip hammer from t = 0 so every
-/// multiblock is glowing, smoking and forging by the time the camera reaches S3.
+/// Start both furnaces and lay a hot bloom on the anvil before the camera enters the foundry.
 pub fn start(set: &Set) {
     stock_group(set, COKE_DOOR, "input", &[("base:coal", 64)]);
     prefill(set, creosote_line().into_iter(), "cogwork:creosote", [1, 1]);
@@ -183,9 +185,12 @@ pub fn start(set: &Set) {
     let world = set.world();
     if let Some(forging) = world.component_mut(world.block_instance(set.at(ANVIL_AT)), &FORGING) {
         forging.bloom = 1;
-        forging.strikes = 2;
+        forging.strikes = 0;
     }
+}
 
+/// Start with room for ten seconds of steam, right as the camera reaches the firebox.
+pub fn boil(set: &Set) {
     fuel_item(set, FIREBOX_AT, "cogwork:coke");
     let water = STEAM_WATER
         .blocks()
@@ -201,6 +206,14 @@ pub fn start(set: &Set) {
     stock_group(set, HAMMER_AT, "input", &[("cogwork:steel_bloom", 64); 3]);
 }
 
+pub fn forge(set: &Set) {
+    let world = set.world();
+    let pos = set.at(ANVIL_AT);
+    if let Some(forging) = world.component_mut(world.block_instance(pos), &FORGING) {
+        crate::forge_anvil::strike(&world, pos, forging);
+    }
+}
+
 /// Close dolly east along the foundry, timing every title before its screen opens.
 pub fn shots(film: Film) -> Film {
     let f = FLOOR as f64;
@@ -214,7 +227,7 @@ pub fn shots(film: Film) -> Film {
     let at_coke = lowered([18.8, f + 2.0, 37.2]);
     let to_blast = lowered([22.0, f + 2.2, 37.2]);
     let at_blast = lowered([24.0, f + 2.2, 37.2]);
-    let at_anvil = lowered([26.2, f + 2.0, 37.6]);
+    let at_anvil = lowered([26.2, f + 1.8, 36.6]);
     let to_firebox = lowered([29.2, f + 1.9, 37.2]);
     let at_firebox = lowered([30.6, f + 1.9, 37.2]);
     let at_boiler = lowered([32.4, f + 2.0, 37.2]);
@@ -222,7 +235,8 @@ pub fn shots(film: Film) -> Film {
     let at_engine = lowered([35.6, f + 2.2, 37.2]);
     let at_hammer = lowered([38.2, f + 2.3, 37.0]);
 
-    film.cue("noon_1")
+    let film = film
+        .cue("noon_1")
         .title("cogwork.film.t2_coke", 4.0)
         .shot(
             dolly(iron_yard::END_EYE, at_coke)
@@ -248,16 +262,19 @@ pub fn shots(film: Film) -> Film {
         .shot(
             dolly(at_blast, at_anvil)
                 .look(Look::Pan(blast_look, anvil_look))
-                .ease(speeds(0.7, 0.7))
+                .ease(speeds(0.7, 0.0))
                 .secs(4.0),
         )
-        .title("cogwork.film.t2_anvil", 3.5)
+        .title("cogwork.film.t2_anvil", 3.5);
+    super::strokes(film, "forge", crate::forge_anvil::STRIKES, 0.65)
         .shot(
             dolly(at_anvil, to_firebox)
                 .look(Look::Pan(anvil_look, boiler_look))
                 .ease(speeds(0.7, 0.7))
                 .secs(4.0),
         )
+        .cue("boil")
+        .cue("flotation")
         .title("cogwork.film.t2_steam", 3.0)
         .shot(
             dolly(to_firebox, at_firebox)

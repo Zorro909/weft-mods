@@ -121,7 +121,10 @@ fn pump(click: &mut Use) -> bool {
     if !held.is_empty() {
         return false;
     }
-    let pos = Pos::from(click.pos());
+    squeeze(world, player, Pos::from(click.pos()))
+}
+
+pub(crate) fn squeeze(world: World, player: u64, pos: Pos) -> bool {
     let id = world.block_instance(pos);
     let Some(mut pumped) = world.component(Holder::block_id(id), &PUMPED) else {
         return false;

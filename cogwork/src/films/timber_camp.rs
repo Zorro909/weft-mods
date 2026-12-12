@@ -174,37 +174,77 @@ pub fn start(set: &Set) {
     start_quarry(set, QUARRY_AT, Dir::South, &TIMBER, FLOOR - PIT_DEPTH - 1);
 }
 
+pub fn shake(set: &Set) {
+    let world = set.world();
+    let pos = set.at(SIEVE_AT);
+    if let Some(sift) = world.component_mut(world.block_instance(pos), &SIFT) {
+        crate::sieve::shake(&world, pos, sift);
+    }
+}
+
+pub fn grind(set: &Set) {
+    let world = set.world();
+    let pos = set.at(MILLSTONE_AT);
+    if let Some(mill) = world.component_mut(world.block_instance(pos), &MILL) {
+        crate::millstone::turn(&world, set.player(), pos, mill);
+    }
+}
+
+pub fn squeeze(set: &Set) {
+    crate::bellows::squeeze(set.world(), set.player(), set.at(BELLOWS_AT));
+}
+
 /// Opening swoop into the timber camp, then a close glide east past the hand tools, spring tubes,
 /// water wheel, and Timber Quarry.
 pub fn shots(film: Film) -> Film {
     let f = FLOOR as f64;
     let camp_mid = lowered([-27.0, f + 1.0, 33.0]);
-    let hand_look = lowered(above(MILLSTONE_AT, 0.2));
+    let hand_look = lowered(above(SIEVE_AT, 0.15));
+    let mill_look = lowered(above(MILLSTONE_AT, 0.15));
+    let bag_look = lowered(above(BELLOWS_AT, 0.0));
     let spring_look = lowered(above(SPRING_AT, -0.2));
     let wheel_look = lowered([-24.5, f + 0.8, 33.5]);
 
     let entry = [
         lowered([-31.0, f + 7.5, 41.0]),
         lowered([-32.5, f + 4.4, 39.2]),
-        lowered([-32.8, f + 2.4, 37.6]),
+        lowered([-32.8, f + 1.9, 36.5]),
     ];
-    let past_hand = lowered([-31.6, f + 2.4, 37.6]);
+    let at_mill = lowered([-31.6, f + 1.9, 36.5]);
+    let at_bag = lowered([-29.1, f + 1.65, 36.6]);
+    let past_hand = lowered([-28.6, f + 2.6, 37.2]);
     let past_spring = lowered([-27.8, f + 2.3, 37.8]);
     let at_quarry = lowered([-17.2, f + 2.8, 38.4]);
 
-    film.title("mod.cogwork.name", 4.0)
+    let film = film
+        .title("mod.cogwork.name", 4.0)
         .shot(
             flyby(&entry)
                 .look(Look::Pan(camp_mid, hand_look))
-                .ease(speeds(2.6, 0.9))
+                .ease(speeds(2.6, 0.0))
                 .secs(5.5),
         )
-        .title("cogwork.film.t0_hand", 5.0)
+        .title("cogwork.film.t0_hand", 4.0);
+    let film = super::strokes(film, "shake", 4, 0.7)
         .shot(
-            dolly(entry[2], past_hand)
-                .look(Look::Pan(hand_look, spring_look))
-                .ease(speeds(0.9, 0.8))
-                .secs(5.5),
+            dolly(entry[2], at_mill)
+                .look(Look::Pan(hand_look, mill_look))
+                .secs(1.6),
+        )
+        .title("cogwork.film.t0_mill", 4.0);
+    let film = super::strokes(film, "grind", 6, 0.75)
+        .shot(
+            dolly(at_mill, at_bag)
+                .look(Look::Pan(mill_look, bag_look))
+                .secs(2.8),
+        )
+        .title("cogwork.film.t0_bellows", 3.2);
+    super::strokes(film, "squeeze", 3, 0.85)
+        .shot(
+            dolly(at_bag, past_hand)
+                .look(Look::Pan(bag_look, spring_look))
+                .ease(speeds(0.0, 0.6))
+                .secs(2.5),
         )
         .title("cogwork.film.t0_spring", 4.5)
         .shot(

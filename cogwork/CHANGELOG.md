@@ -113,6 +113,9 @@
 
 ### Changed
 
+- The showcase now works the hand tools on camera, shows the pump hose below the jetty pump
+  and starts the processing lines and seismic thumper as the camera approaches.
+
 - Oak frames and iron fittings distinguish the early workshop. The steel machines have copper
   bands, the press has a visible ram even in hand, and the vat shows acid through a front window.
 

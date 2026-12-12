@@ -4,7 +4,7 @@
 //! and lines of tubes follow the ground as they find it.
 
 use showcase_api::Set;
-use weft_sdk::Block;
+use weft_sdk::{Block, Dir};
 
 use super::parts::{COBBLED_LIMESTONE, GRASS};
 use crate::lib::{BlockState, Pos, TypedWorld};
@@ -99,6 +99,23 @@ fn is_groundcover(state: BlockState) -> bool {
         || name.ends_with("_mushroom")
 }
 
+/// The trees cut down for the two yards leave detached leaves on the ridge behind the hall.
+/// Only clear leaves surrounded by air, keeping the crowns of the standing trees intact.
+fn clear_loose_leaves(set: &Set) {
+    let world = set.world();
+    let ridge = super::parts::area(Pos::new(-24, 8, 10), Pos::new(20, 32, 54));
+    for at in ridge.blocks() {
+        let pos = set.at(at);
+        if world.block_typed(pos).block_name().ends_with("_leaves")
+            && Dir::ALL
+                .into_iter()
+                .all(|side| world.block_typed(pos.toward(side)) == BlockState::AIR)
+        {
+            set.place(at, BlockState::AIR);
+        }
+    }
+}
+
 /// Makes the pads: each cut down or filled up to its height, the trees on and near it gone;
 /// an earth bank where the land falls far below a pad, and walls where a pad's edge still
 /// stands above the land or the land above the pad.
@@ -109,6 +126,7 @@ pub fn terraces(set: &Set, pads: &[Pad]) {
             level_column(set, pad, x, z);
         }
     }
+    clear_loose_leaves(set);
     for pad in pads {
         bank(set, pad, pads);
     }

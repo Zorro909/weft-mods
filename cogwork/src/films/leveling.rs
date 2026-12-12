@@ -12,12 +12,11 @@ use weft_sdk::{Dir, Item, ItemStack, Output};
 use super::camera::{between, on_orbit, speeds};
 use super::ground::ground_top;
 use super::parts::{COBBLED_LIMESTONE, GRASS, engine, fuel};
-use super::seep;
 use super::site::{above, lowered, lowered_block};
 use crate::leveler::LEVELER;
 use crate::lib::{BlockState, Pos, TypedWorld};
 use crate::markers::SURVEY_MARKER;
-use crate::seismic_thumper::{SEISMIC_THUMPER, SURVEY, Status, oil, survey};
+use crate::seismic_thumper::{SEISMIC_THUMPER, SURVEY, Status, survey};
 
 static DIRT: Block = Block::named("base:dirt");
 static COARSE_DIRT: Block = Block::named("base:coarse_dirt");
@@ -124,9 +123,7 @@ pub fn build_thumper(set: &Set) {
     }
 }
 
-/// Fuels the seismic thumper's engines and starts its real survey of the marked area from t = 0 so
-/// its ore bands and oil fields (including the showcase oil seep) are populated when its screen
-/// opens.
+/// Start the survey on the approach so the weight is still striking in close-up.
 pub fn start_thumper(set: &Set) {
     for (at, _) in THUMPER_ENGINES {
         fuel(set, at);
@@ -139,17 +136,6 @@ pub fn start_thumper(set: &Set) {
     let area = survey::columns(marked, pos);
     if let Some(s) = world.component_mut(id, &SURVEY) {
         s.set_area(area, survey::layers(pos.y));
-        let seep_mid_y = set.at(seep::PUMP_AT).y - 1 - seep::FIELD_DEPTH;
-        s.note_field(oil::Field {
-            offset: (
-                seep::PUMP_AT.x - THUMPER_AT.x,
-                seep::PUMP_AT.z - THUMPER_AT.z,
-            ),
-            depth: Some((
-                seep_mid_y + seep::FIELD_RADIUS,
-                seep_mid_y - seep::FIELD_RADIUS,
-            )),
-        });
         s.set_status(Status::Thumping);
     }
 }
@@ -264,6 +250,7 @@ pub fn shots(film: Film) -> Film {
                 .ease(speeds(0.5, 0.35))
                 .secs(3.8),
         )
+        .cue("thump")
         .cue("wrench")
         .title("cogwork.film.level", 3.0)
         .shot(round(-30.0, -24.0, 3.2).look_at(leveler_look))

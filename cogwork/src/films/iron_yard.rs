@@ -47,7 +47,7 @@ const SHAKER_IN: Pos = Pos::new(1, FLOOR, 31);
 const SHAKER_PULL: Pos = Pos::new(1, FLOOR, 32);
 const SHAKER_PULL_ENGINE: Pos = Pos::new(1, FLOOR + 1, 32);
 const SHAKER_AT: Pos = Pos::new(3, FLOOR, 32);
-const VOID_AT: Pos = Pos::new(3, FLOOR, 30);
+const VOID_AT: Pos = Pos::new(3, FLOOR + 1, 31);
 
 const WASHER_IN: Pos = Pos::new(6, FLOOR, 29);
 const WASHER_PULL: Pos = Pos::new(6, FLOOR, 30);
@@ -306,94 +306,98 @@ pub fn shots(film: Film) -> Film {
     let over_slope = [leave_camp, lowered([-10.2, f + 7.6, 38.5]), at_engines];
     let at_quarry = lowered([-3.5, f + 5.2, 38.2]);
     let past_quarry = lowered([0.8, f + 2.8, 37.2]);
-    let to_shaker = lowered([2.4, f + 2.4, 37.0]);
+    let to_shaker = lowered([2.4, f + 2.65, 35.6]);
     let at_shaker = lowered([4.0, f + 2.3, 37.0]);
     let to_washer = lowered([5.5, f + 2.3, 37.0]);
-    let at_washer = lowered([7.2, f + 2.3, 37.0]);
+    let at_washer = lowered([7.2, f + 2.25, 35.4]);
     let at_mill = lowered([9.6, f + 2.2, 36.6]);
     let to_bellows = lowered([11.4, f + 1.9, 35.8]);
     let at_bellows = lowered([12.8, f + 1.8, 35.6]);
 
-    film.shot(
-        dolly(timber_camp::END_EYE, leave_camp)
-            .look(Look::Pan(timber_camp::END_LOOK, quarry_look))
-            .ease(speeds(1.2, 1.3))
-            .secs(3.4),
-    )
-    .title("cogwork.film.t1_iron", 3.2)
-    .shot(
-        flyby(&over_slope)
-            .look_at(quarry_look)
-            .ease(speeds(1.3, 0.9))
-            .secs(3.5),
-    )
-    .menu("cogwork:ember_engine", lowered_block(EMBER_MENU_AT), 3.5)
-    .shot(
-        dolly(at_engines, at_quarry)
-            .look_at(quarry_look)
-            .ease(speeds(0.9, 0.9))
-            .secs(4.5),
-    )
-    .menu("cogwork:iron_quarry", lowered_block(QUARRY_AT), 3.5)
-    .shot(
-        dolly(at_quarry, past_quarry)
-            .look(Look::Pan(quarry_look, shaker_look))
-            .ease(speeds(0.9, 0.8))
-            .secs(4.5),
-    )
-    .title("cogwork.film.t1_sift", 3.0)
-    .shot(
-        dolly(past_quarry, to_shaker)
-            .look_at(shaker_look)
-            .ease(speeds(0.8, 0.7))
-            .secs(3.2),
-    )
-    .menu("cogwork:shaker_screen", lowered_block(SHAKER_AT), 3.5)
-    .shot(
-        dolly(to_shaker, at_shaker)
-            .look(Look::Pan(shaker_look, washer_look))
-            .ease(speeds(0.7, 0.7))
-            .secs(4.0),
-    )
-    .title("cogwork.film.t1_wash", 3.0)
-    .shot(
-        dolly(at_shaker, to_washer)
-            .look_at(washer_look)
-            .ease(speeds(0.7, 0.7))
-            .secs(3.2),
-    )
-    .menu("cogwork:washer", lowered_block(WASHER_AT), 3.5)
-    .shot(
-        dolly(to_washer, at_washer)
-            .look(Look::Pan(washer_look, mill_look))
-            .ease(speeds(0.7, 0.7))
-            .secs(4.0),
-    )
-    .menu("cogwork:grinding_mill", lowered_block(MILL_AT), 3.5)
-    .shot(
-        dolly(at_washer, at_mill)
-            .look(Look::Pan(mill_look, bellows_look))
-            .ease(speeds(0.7, 0.7))
-            .secs(4.2),
-    )
-    .title("cogwork.film.t1_bellows", 3.0)
-    .shot(
-        dolly(at_mill, to_bellows)
-            .look_at(bellows_look)
-            .ease(speeds(0.7, 0.6))
-            .secs(3.2),
-    )
-    .menu("cogwork:driven_bellows", lowered_block(BELLOWS_AT), 3.5)
-    .shot(
-        dolly(to_bellows, at_bellows)
-            .look_at(bellows_look)
-            .ease(speeds(0.6, 0.7))
-            .secs(3.8),
-    )
-    .shot(
-        dolly(at_bellows, END_EYE)
-            .look(Look::Pan(bellows_look, END_LOOK))
-            .ease(speeds(0.7, 1.0))
-            .secs(2.0),
-    )
+    film.cue("iron")
+        .shot(
+            dolly(timber_camp::END_EYE, leave_camp)
+                .look(Look::Pan(timber_camp::END_LOOK, quarry_look))
+                .ease(speeds(1.2, 1.3))
+                .secs(3.4),
+        )
+        .title("cogwork.film.t1_iron", 3.2)
+        .shot(
+            flyby(&over_slope)
+                .look_at(quarry_look)
+                .ease(speeds(1.3, 0.9))
+                .secs(3.5),
+        )
+        .menu("cogwork:ember_engine", lowered_block(EMBER_MENU_AT), 3.5)
+        .shot(
+            dolly(at_engines, at_quarry)
+                .look_at(quarry_look)
+                .ease(speeds(0.9, 0.9))
+                .secs(4.5),
+        )
+        .menu("cogwork:iron_quarry", lowered_block(QUARRY_AT), 3.5)
+        .shot(
+            dolly(at_quarry, past_quarry)
+                .look(Look::Pan(quarry_look, shaker_look))
+                .ease(speeds(0.9, 0.8))
+                .secs(4.5),
+        )
+        .title("cogwork.film.t1_sift", 3.0)
+        .shot(
+            dolly(past_quarry, to_shaker)
+                .look_at(shaker_look)
+                .ease(speeds(0.8, 0.7))
+                .secs(3.2),
+        )
+        .menu("cogwork:shaker_screen", lowered_block(SHAKER_AT), 3.5)
+        .shot(
+            dolly(to_shaker, at_shaker)
+                .look(Look::Pan(shaker_look, washer_look))
+                .ease(speeds(0.7, 0.7))
+                .secs(4.0),
+        )
+        .title("cogwork.film.t1_wash", 3.0)
+        .shot(
+            dolly(at_shaker, to_washer)
+                .look_at(washer_look)
+                .ease(speeds(0.7, 0.7))
+                .secs(3.2),
+        )
+        .menu("cogwork:washer", lowered_block(WASHER_AT), 3.5)
+        .shot(
+            dolly(to_washer, at_washer)
+                .look(Look::Pan(washer_look, mill_look))
+                .ease(speeds(0.7, 0.7))
+                .secs(4.0),
+        )
+        .title("cogwork.film.t1_grind", 3.0)
+        .wait(3.2)
+        .menu("cogwork:grinding_mill", lowered_block(MILL_AT), 3.5)
+        .shot(
+            dolly(at_washer, at_mill)
+                .look(Look::Pan(mill_look, bellows_look))
+                .ease(speeds(0.7, 0.7))
+                .secs(4.2),
+        )
+        .cue("foundry")
+        .title("cogwork.film.t1_bellows", 3.0)
+        .shot(
+            dolly(at_mill, to_bellows)
+                .look_at(bellows_look)
+                .ease(speeds(0.7, 0.6))
+                .secs(3.2),
+        )
+        .menu("cogwork:driven_bellows", lowered_block(BELLOWS_AT), 3.5)
+        .shot(
+            dolly(to_bellows, at_bellows)
+                .look_at(bellows_look)
+                .ease(speeds(0.6, 0.7))
+                .secs(3.8),
+        )
+        .shot(
+            dolly(at_bellows, END_EYE)
+                .look(Look::Pan(bellows_look, END_LOOK))
+                .ease(speeds(0.7, 1.0))
+                .secs(2.0),
+        )
 }

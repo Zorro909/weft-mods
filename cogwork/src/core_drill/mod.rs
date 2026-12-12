@@ -46,7 +46,7 @@ value! {
         pub counted_at: u64,
     }
 }
-static CORE: Component<Core> = Component::named("cogwork:core");
+pub(crate) static CORE: Component<Core> = Component::named("cogwork:core");
 
 impl Default for Core {
     fn default() -> Core {
@@ -113,9 +113,9 @@ fn use_drill(click: &mut Use) -> bool {
 }
 
 /// Turns the crank once for `player`, unless it is still going round from the last turn.
-fn turn(world: &World, player: u64, pos: Pos, core: &mut Core) {
+pub(crate) fn turn(world: &World, player: u64, pos: Pos, core: &mut Core) {
     let now = world.game_time();
-    if now < core.turned_at + rod::TURN_TICKS {
+    if core.turns >= TURNS || now < core.turned_at + rod::TURN_TICKS {
         return;
     }
     (core.turned_at, core.driller, core.turns) = (now, player, core.turns + 1);
