@@ -38,7 +38,7 @@ pub fn tick(batch: &mut SystemBatch<Brew>) {
         let_out_acid(&world, pos, front, brew, ticks);
         let status = work(&world, id, brew);
         brew.set_status(status);
-        if status == Status::Brewing && world.game_time().is_multiple_of(SOUND_EVERY) {
+        if status == Status::Brewing && crate::sounds::due(&world, id, SOUND_EVERY) {
             world.play_sound(&crate::sounds::ACID_FIZZ, pos.center(), 0.8);
         }
     }

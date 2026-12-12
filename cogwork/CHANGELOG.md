@@ -113,6 +113,9 @@
 
 ### Changed
 
+- Machine sounds start with the work. Steam chuffs, press strokes and hammer blows have shorter
+  tails, and the thumper kicks up dust and booms as the weight hits.
+
 - Default frames now take 10 logs and 10 string for Timber or 46 ingots for Iron. Dismantling
   returns one log or ingot per bundle. Existing posts keep their full refund.
 - The new machines and showcase run on Weft v26.12.1. The millstone, grinding mill and
@@ -135,6 +138,9 @@
   in one stays in its slot unburnt until taken out. Lava burns in the firebox instead.
 
 ### Fixed
+
+- The driven bellows and refinery show the last tick of energy use after catching up.
+- The molding press retracts fully between parts at full power.
 
 - A quarry stops at another tier's frame. Gantry Excavators still accept their old lattice.
 

@@ -5,15 +5,14 @@
 //! creosote the cell, only once the float is done and its Rich Ore Rubble is in the output; Ore
 //! Rubble of another grade goes on to the output as it is.
 
-use weft_sdk::{Dir, Holder, StackData, SystemBatch, World};
+use weft_sdk::{Dir, Holder, SystemBatch, World};
 
 use super::cell::{Tanks, floated};
 use super::{FLOTATION_CELL, Float, Status, rotor};
 use crate::lib::{Pos, TypedWorld};
 use crate::liquid::{HELD, LiquidKey, key_named};
 use crate::machine::{self, Payment};
-use crate::rubble::ore_rubble;
-use crate::rubble::raise::{pass_on, waiting};
+use crate::rubble::raise;
 
 /// The most energy it puts into floating a tick, and the energy one Ore Rubble takes.
 const DRAW: i64 = 40;
@@ -71,21 +70,12 @@ fn let_out_muddy(world: &World, pos: Pos, back: Dir, float: &mut Float, ticks: u
 /// Floats the first Ore Rubble in the input of the cell `id` once it has all that takes and has
 /// paid for it, or passes it on when its grade is not floated.
 fn work(world: &World, id: u64, float: &mut Float) -> Status {
-    let inventory = world.inventory(Holder::block_id(id));
-    let input = inventory.group("input");
-    let Some((slot, ore, grade)) = waiting(&input) else {
-        return Status::Idle;
+    let transfer = match raise::prepare(world, id, floated) {
+        raise::Next::Idle => return Status::Idle,
+        raise::Next::Full => return Status::Full,
+        raise::Next::Ready(transfer) => transfer,
     };
-    let output = || inventory.group("output");
-    let Some(grade) = floated(grade) else {
-        return if pass_on(&input, slot, output()) {
-            Status::Idle
-        } else {
-            Status::Full
-        };
-    };
-    let product = ore_rubble(ore, grade, 1);
-    let room = crate::store::insert_into(output(), product, true).is_empty();
+    let room = transfer.room();
     let tanks = Tanks {
         water: water(world, id),
         creosote: float.creosote,
@@ -99,8 +89,7 @@ fn work(world: &World, id: u64, float: &mut Float) -> Status {
         Payment::Paying => return Status::Floating,
         Payment::NoPower => return Status::NoPower,
     }
-    crate::store::insert_into(output(), product, false);
-    input.set(slot, input.get(slot).shrink(1));
+    transfer.finish();
     let after = tanks.floated();
     if let Some(held) = world.component_mut(id, &HELD) {
         held.remove(tanks.water - after.water);

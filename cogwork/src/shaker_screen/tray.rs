@@ -39,7 +39,7 @@ pub fn show(world: &World, id: u64, pos: Pos, front: Dir, shaker: &mut Shaker) {
     shaker.tray = crate::owned::place(world, id, shaker.tray, &TRAY, pos.floor_middle(), yaw);
     let sifting = shaker.status() == Status::Sifting;
     crate::owned::keep_looping(world, id, shaker.tray, SHAKE, sifting);
-    if sifting && world.game_time().is_multiple_of(RATTLE_EVERY) {
+    if sifting && crate::sounds::due(world, id, RATTLE_EVERY) {
         world.play_sound(&crate::sounds::SHAKER_SCREEN, pos.center(), 1.0);
     }
 }

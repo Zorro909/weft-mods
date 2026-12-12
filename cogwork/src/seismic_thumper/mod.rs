@@ -170,6 +170,7 @@ pub fn register(r: &mut Registry) {
         .sound_group("base:block.stone")
         .on_break(crate::loading::let_go)
         .attach(&SURVEY)
+        .attach(&weight::STROKE)
         .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
         .attach(&crate::machine::METER)
         .opens(&THUMPER_MENU)

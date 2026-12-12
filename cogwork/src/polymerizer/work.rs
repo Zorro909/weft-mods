@@ -40,7 +40,7 @@ pub fn tick(batch: &mut SystemBatch<Polymerizing>) {
         let status = work(&world, id, state);
         state.set_status(status);
         if status == Status::Working {
-            show_working(&world, pos);
+            show_working(&world, id, pos);
         }
     }
 }
@@ -99,13 +99,13 @@ fn gas(world: &World, id: u64) -> u32 {
 }
 
 /// A wisp from the vent of the polymerizer at `pos` now and then, and its bubbling.
-fn show_working(world: &World, pos: Pos) {
+fn show_working(world: &World, id: u64, pos: Pos) {
     let now = world.game_time();
     if now.is_multiple_of(BUBBLE_EVERY) {
         let vent = pos.floor_middle() + Vec3::new(0.0, VENT_UP, 0.0);
         crate::steam::puff(world, vent, 1);
     }
-    if now.is_multiple_of(SOUND_EVERY) {
+    if crate::sounds::due(world, id, SOUND_EVERY) {
         world.play_sound(&crate::sounds::POLYMERIZER, pos.center(), 1.0);
     }
 }

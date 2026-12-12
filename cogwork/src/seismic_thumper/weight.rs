@@ -4,10 +4,46 @@
 //! `assets/animations/seismic_thumper_weight.animation.json`: it falls onto the strike plate, then
 //! is wound up again. The ground booms and dust flies off the plate.
 
-use weft_sdk::{Dir, EntityKind, Holder, Output, Particle, Registry, Vec3, World};
+use weft_sdk::{
+    Component, Dir, EntityKind, Holder, Output, Particle, Registry, Vec3, World, value,
+};
 
 use super::SURVEY;
 use crate::lib::Pos;
+
+/// One two-second clip, with plate contact at 120 ms including the boom's attack.
+pub(super) const THUMP_EVERY: u64 = 40;
+const FALL_TICKS: u64 = 2;
+
+pub static STROKE: Component<Stroke> = Component::named("cogwork:thumper_stroke");
+
+value! {
+    #[derive(Default)]
+    pub struct Stroke {
+        pub next: u64,
+        pub impact: u64,
+    }
+}
+
+impl Stroke {
+    fn start(&mut self, now: u64) -> bool {
+        if now < self.next {
+            return false;
+        }
+        self.next = now.saturating_add(THUMP_EVERY);
+        self.impact = now.saturating_add(FALL_TICKS);
+        true
+    }
+
+    fn lands(&mut self, now: u64) -> bool {
+        if self.impact == 0 || now < self.impact {
+            return false;
+        }
+        let on_time = now == self.impact;
+        self.impact = 0;
+        on_time
+    }
+}
 
 static WEIGHT: EntityKind = EntityKind::named("seismic_thumper_weight");
 /// What flies off the strike plate as the weight lands.
@@ -20,6 +56,7 @@ const THUMP: &str = "thump";
 const PLATE: f64 = 3.0 / 16.0;
 
 pub fn register(r: &mut Registry) {
+    r.entity_component(&STROKE, Stroke::default(), 0);
     // Small enough to stay inside the frame, so aiming at it aims at the block.
     crate::owned::kind(r.entity(&WEIGHT), claims)
         .texture(MODEL)
@@ -41,9 +78,18 @@ pub fn place(world: &World, owner: u64, pos: Pos, front: Dir, id: u64) -> u64 {
     crate::owned::place(world, owner, id, &WEIGHT, pos.floor_middle(), yaw)
 }
 
-/// Drops the weight `id` of the thumper at `pos` once: the clip, the boom and the dust.
-pub fn drop_on(world: &World, id: u64, pos: Pos) {
-    world.action_play(id, THUMP, false);
+/// Keep the impact of a drop already in flight if the survey loses power.
+pub fn show(world: &World, owner: u64, id: u64, pos: Pos, thumping: bool) {
+    let Some(stroke) = world.component_mut(owner, &STROKE) else {
+        return;
+    };
+    let now = world.game_time();
+    if thumping && stroke.start(now) {
+        world.action_play(id, THUMP, false);
+    }
+    if !stroke.lands(now) {
+        return;
+    }
     world.play_sound(&crate::sounds::THUMP, pos.center(), 1.0);
     let plate = pos.floor_middle() + Vec3::new(0.0, PLATE, 0.0);
     let burst = world.spawn_particles(&DUST, plate).count(10);
@@ -58,6 +104,19 @@ pub fn drop_on(world: &World, id: u64, pos: Pos) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_impact_when_the_weight_lands_even_if_power_cuts_out() {
+        let mut stroke = Stroke::default();
+        assert!(stroke.start(17));
+        assert!(!stroke.lands(17));
+        assert!(!stroke.lands(18));
+        assert!(stroke.lands(19));
+        assert!(!stroke.lands(19));
+        assert!(!stroke.start(56));
+        assert!(stroke.start(57));
+        assert!(!stroke.lands(120), "no stale boom when reloaded");
+    }
 
     #[test]
     fn the_weight_has_its_model_clip_and_texture() {

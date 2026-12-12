@@ -83,6 +83,7 @@ pub fn register(r: &mut Registry) {
         .hardness(3.0)
         .mined_by("axe", tool_tier::HAND)
         .sound_group("base:block.wood")
+        .attach(&crate::sounds::CUE)
         .attach(&SHAKER)
         .attach(&crate::owned::LOOPING)
         .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))

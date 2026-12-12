@@ -1,5 +1,5 @@
 //! Every thumper's tick: keep its weight in place, then take its survey a step on. While the
-//! survey is paid for, the weight drops every `THUMP_EVERY` ticks; then it counts up to `BUDGET`
+//! survey is paid for, the weight drops every two seconds; then it counts up to `BUDGET`
 //! blocks a tick, keeping the layer it counts loaded meanwhile; then it listens for oil fields
 //! (`oil`). A block that stays unloaded for `FLOOR_WAIT` is taken for the floor of the world: the
 //! count ends there. Energy goes in one tick's worth a call, so missed ticks pay for nothing; the
@@ -19,8 +19,6 @@ use crate::machine::{self, Payment};
 /// The energy a survey takes, and the most that goes into it a tick: 100 ticks.
 pub(super) const SURVEY_COST: i64 = 50_000;
 const DRAW: i64 = 500;
-/// Ticks between drops of the weight while a survey is paid for: as long as its clip.
-const THUMP_EVERY: u64 = 40;
 /// The most blocks a thumper counts a tick: a 64 by 64 layer takes two ticks.
 const BUDGET: u32 = 2_048;
 /// Ticks a block may stay unloaded before the count takes it for the floor of the world.
@@ -42,25 +40,30 @@ pub fn tick(batch: &mut SystemBatch<Survey>) {
         survey.weight = weight::place(&world, id, pos, front, survey.weight);
         let first = machine::first_call_at(&mut survey.worked_at, world.game_time());
         match survey.status() {
-            Status::Thumping | Status::NoPower => thump(&world, id, pos, survey, first),
+            Status::Thumping | Status::NoPower => thump(&world, id, survey),
             Status::Counting if first => count(&world, pos, survey, &mut kinds),
             Status::Listening if first => oil::listen(&world, pos, survey),
             _ => {}
         }
+        if first {
+            weight::show(
+                &world,
+                id,
+                survey.weight,
+                pos,
+                survey.status() == Status::Thumping,
+            );
+        }
     }
 }
 
-/// Puts energy into the survey of the thumper `id` at `pos`, the weight dropping now and then in
-/// the `first` call of a tick, and starts counting once it is paid for.
-fn thump(world: &World, id: u64, pos: Pos, survey: &mut Survey, first: bool) {
+/// Starts counting once the survey is paid for.
+fn thump(world: &World, id: u64, survey: &mut Survey) {
     let status = match machine::pay(world, id, &mut survey.spent, SURVEY_COST, DRAW) {
         Payment::Paid => Status::Counting,
         Payment::Paying => Status::Thumping,
         Payment::NoPower => Status::NoPower,
     };
-    if first && status == Status::Thumping && world.game_time().is_multiple_of(THUMP_EVERY) {
-        weight::drop_on(world, survey.weight, pos);
-    }
     survey.set_status(status);
 }
 
@@ -118,7 +121,7 @@ mod tests {
     fn a_survey_takes_a_hundred_ticks_at_full_power() {
         assert_eq!(SURVEY_COST / DRAW, 100, "50,000 at 500 a tick");
         assert!(
-            super::super::STORES >= DRAW * THUMP_EVERY as i64 / 2,
+            super::super::STORES >= DRAW * weight::THUMP_EVERY as i64 / 2,
             "a full store keeps it thumping between drops"
         );
     }

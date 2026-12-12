@@ -154,6 +154,7 @@ pub fn register(r: &mut Registry) {
             state.texture("refinery_casing").front(front)
         })
         .on_break(|world, change| work::broken(world, change.pos.into(), change.state.into()))
+        .attach(&crate::sounds::CUE)
         .attach(&REFINING)
         .attach(&HELD)
         .attach(&crate::machine::METER)

@@ -96,6 +96,7 @@ pub fn register(r: &mut Registry) {
         .hardness(2.5)
         .mined_by("axe", tool_tier::HAND)
         .sound_group("base:block.wood")
+        .attach(&crate::sounds::CUE)
         .attach(&WASH)
         .attach(&HELD)
         .attach(&crate::owned::LOOPING)

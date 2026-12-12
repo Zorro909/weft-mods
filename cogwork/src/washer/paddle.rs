@@ -39,7 +39,7 @@ pub fn show(world: &World, id: u64, pos: Pos, front: Dir, wash: &mut Wash) {
     wash.paddle = crate::owned::place(world, id, wash.paddle, &PADDLE, pos.floor_middle(), yaw);
     let washing = wash.status() == Status::Washing;
     crate::owned::keep_looping(world, id, wash.paddle, TURN, washing);
-    if washing && world.game_time().is_multiple_of(SLOSH_EVERY) {
+    if washing && crate::sounds::due(world, id, SLOSH_EVERY) {
         world.play_sound(&crate::sounds::WASHER, pos.center(), 1.0);
     }
 }

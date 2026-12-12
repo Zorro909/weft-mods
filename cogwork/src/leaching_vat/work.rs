@@ -5,13 +5,13 @@
 //! Rubble of another grade goes on to the output as it is. One step a call: missed ticks leach
 //! nothing.
 
-use weft_sdk::{Dir, Holder, Output, Particle, StackData, SystemBatch, Vec3, World};
+use weft_sdk::{Dir, Output, Particle, SystemBatch, Vec3, World};
 
 use super::{ACID_HELD, LEACHING_VAT, Leach, Status};
 use crate::lib::{Pos, TypedWorld};
 use crate::machine::{self, Payment};
-use crate::rubble::raise::{pass_on, waiting};
-use crate::rubble::{Grade, ore_rubble};
+use crate::rubble::Grade;
+use crate::rubble::raise;
 
 /// Millibuckets of acid one leach takes.
 pub const ACID_A_LEACH: u32 = 100;
@@ -44,7 +44,7 @@ pub fn tick(batch: &mut SystemBatch<Leach>) {
         leach.set_status(status);
         show_acid(&world, pos, leach.acid > 0);
         if status == Status::Leaching {
-            bubble(&world, pos);
+            bubble(&world, id, pos);
         }
     }
 }
@@ -82,21 +82,12 @@ fn draw_acid(world: &World, pos: Pos, front: Dir, leach: &mut Leach, ticks: u32)
 /// Leaches the first Ore Rubble in the input of the vat `id` once it has its acid and has paid
 /// for it, or passes it on when its grade is not leached.
 fn work(world: &World, id: u64, leach: &mut Leach) -> Status {
-    let inventory = world.inventory(Holder::block_id(id));
-    let input = inventory.group("input");
-    let Some((slot, ore, grade)) = waiting(&input) else {
-        return Status::Idle;
+    let transfer = match raise::prepare(world, id, leached) {
+        raise::Next::Idle => return Status::Idle,
+        raise::Next::Full => return Status::Full,
+        raise::Next::Ready(transfer) => transfer,
     };
-    let output = || inventory.group("output");
-    let Some(grade) = leached(grade) else {
-        return if pass_on(&input, slot, output()) {
-            Status::Idle
-        } else {
-            Status::Full
-        };
-    };
-    let product = ore_rubble(ore, grade, 1);
-    let room = crate::store::insert_into(output(), product, true).is_empty();
+    let room = transfer.room();
     if let Some(lack) = lacks(leach.acid, room) {
         return lack;
     }
@@ -105,8 +96,7 @@ fn work(world: &World, id: u64, leach: &mut Leach) -> Status {
         Payment::Paying => return Status::Leaching,
         Payment::NoPower => return Status::NoPower,
     }
-    crate::store::insert_into(output(), product, false);
-    input.set(slot, input.get(slot).shrink(1));
+    transfer.finish();
     leach.acid -= ACID_A_LEACH;
     leach.spent = 0;
     Status::Leaching
@@ -121,7 +111,7 @@ fn show_acid(world: &World, pos: Pos, filled: bool) {
 }
 
 /// Bubbles rising off the acid of the vat at `pos` now and then, and the fizz of it.
-fn bubble(world: &World, pos: Pos) {
+fn bubble(world: &World, id: u64, pos: Pos) {
     static BUBBLE: Particle = Particle::named("core:bubble");
     let now = world.game_time();
     if now.is_multiple_of(BUBBLE_EVERY) {
@@ -129,7 +119,7 @@ fn bubble(world: &World, pos: Pos) {
         let burst = world.spawn_particles(&BUBBLE, surface).count(3);
         drop(burst.spread(0.25).velocity(Vec3::new(0.0, 0.08, 0.0)));
     }
-    if now.is_multiple_of(SOUND_EVERY) {
+    if crate::sounds::due(world, id, SOUND_EVERY) {
         world.play_sound(&crate::sounds::ACID_FIZZ, pos.center(), 1.0);
     }
 }

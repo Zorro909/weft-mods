@@ -17,6 +17,7 @@ use super::parts::{part_at, show_formed};
 use super::products::Product;
 use super::{REFINERY, Refinery, Status, VAPOUR};
 use crate::lib::{BlockState, Pos, TypedWorld};
+use crate::machine::Meter;
 use crate::sounds;
 
 /// The most ticks a call runs one by one; the time before them the column is left alone.
@@ -46,9 +47,10 @@ pub fn tick(batch: &mut SystemBatch<Refinery>) {
                 crate::store::eject_toward(&world, pos, &[front]);
                 let run = ticks.min(CATCH_UP_MOST);
                 refinery.warmth = heat::left_alone(refinery.warmth, ticks - run);
-                for _ in 0..run {
-                    distil::tick(&world, id, refinery, &layout);
-                }
+                let meter = run_ticks(run, |meter| {
+                    distil::tick(&world, id, refinery, &layout, meter)
+                });
+                crate::machine::note_drawn(&world, id, meter.drawn, meter.wanted);
                 form(&world, &layout.shell, true);
                 show(&world, &layout, refinery);
             }
@@ -65,7 +67,7 @@ pub fn tick(batch: &mut SystemBatch<Refinery>) {
             Status::Distilling | Status::TooCold | Status::TooHot
         );
         crate::machine::show_working(&world, pos, working);
-        if working && world.game_time().is_multiple_of(RUMBLE_EVERY) {
+        if working && crate::sounds::due(&world, id, RUMBLE_EVERY) {
             world.play_sound(&sounds::REFINERY_RUMBLE, pos.add_y(2).center(), 1.0);
         }
     }
@@ -129,4 +131,38 @@ fn unform(world: &World, pos: Pos, front: weft_sdk::Dir) {
 /// is not built any more.
 pub fn broken(world: &World, pos: Pos, state: BlockState) {
     unform(world, pos, crate::machine::front_of(state));
+}
+
+/// Run every tick of the column, keeping only the last tick on the screen.
+fn run_ticks(ticks: u32, mut step: impl FnMut(&mut Meter)) -> Meter {
+    let mut meter = Meter::default();
+    for _ in 0..ticks {
+        meter = Meter::default();
+        step(&mut meter);
+    }
+    meter
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catch_up_consumes_each_ticks_fuel_and_reports_the_last_draw() {
+        let mut fuel = 900;
+        let meter = run_ticks(2, |meter| {
+            fuel -= 300;
+            meter.add(300, 300);
+        });
+        assert_eq!(fuel, 300);
+        assert_eq!((meter.drawn, meter.wanted), (300, 300));
+        let mut burner = true;
+        let meter = run_ticks(2, |meter| {
+            if burner {
+                meter.add(300, 300);
+            }
+            burner = false;
+        });
+        assert_eq!((meter.drawn, meter.wanted), (0, 0), "steam took over");
+    }
 }

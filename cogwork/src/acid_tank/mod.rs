@@ -84,6 +84,7 @@ pub fn register(r: &mut Registry) {
         .hardness(4.0)
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
+        .attach(&crate::sounds::CUE)
         .attach(&BREW)
         .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
         .attach(&crate::machine::METER)

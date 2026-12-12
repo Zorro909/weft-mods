@@ -310,7 +310,14 @@ A [leaching vat](acid.md#leaching-vat) goes after the flotation cell: the cell's
 vat, the vat's front on to the mill. Pure Ore Rubble grinds into two and a half times what Poor
 does. An [acid tank](acid.md#acid-tank) beside it makes its acid, of sulfur and water.
 
+For a steady supply of Rich ore, one powered mill grinds 60 pieces a minute. One vat can
+leach 30 a minute. If acid is scarce, send Rich ore straight to the mill. If ore is scarce,
+leach it for 25% more metal. Two vats can keep one mill busy given enough acid and power.
+
 ## Their sounds
+
+Each driven machine below starts its sound when work begins. A continuous run spaces out
+the sounds, so several pieces can pass through during one slosh or rumble.
 
 The runner grinds stone on stone with each turn, and the tray rattles its gravel with each
 shake. The shaker screen rattles and thumps while it sifts, and the grinding mill rumbles while

@@ -40,7 +40,7 @@ pub fn tick(batch: &mut SystemBatch<Fire>) {
             fire.set_status(Status::NoBoiler);
             false
         };
-        show(&world, pos, boiled);
+        show(&world, id, pos, boiled);
     }
 }
 
@@ -147,9 +147,9 @@ fn vent(world: &World, boiler: u64, pos: Pos, ticks: u32) {
 }
 
 /// Shows the firebox at `pos` burning or not: its door glowing, and the boiler above hissing.
-fn show(world: &World, pos: Pos, boiling: bool) {
+fn show(world: &World, id: u64, pos: Pos, boiling: bool) {
     crate::machine::show_working(world, pos, boiling);
-    if boiling && world.game_time().is_multiple_of(HISS_EVERY) {
+    if boiling && crate::sounds::due(world, id, HISS_EVERY) {
         let boiler = pos.toward(Dir::Up).center();
         world.play_sound(&crate::sounds::BOILER_HISS, boiler, 1.0);
     }

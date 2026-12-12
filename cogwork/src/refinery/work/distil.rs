@@ -23,13 +23,19 @@ const BURNER_A_TICK: i64 = 300;
 const WATER_A_TICK: u32 = 50;
 
 /// Runs the column of the controller `id` laid out as `layout` one tick.
-pub fn tick(world: &World, id: u64, refinery: &mut Refinery, layout: &Layout) {
+pub fn tick(
+    world: &World,
+    id: u64,
+    refinery: &mut Refinery,
+    layout: &Layout,
+    meter: &mut super::Meter,
+) {
     let band = heat::band(refinery.warmth);
     let cut = products::cut(band);
     let stop = stopped(world, id, refinery, layout, band, cut);
     let running = stop.is_none();
     let heating = if running {
-        draw_heat(world, id, &layout.heaters)
+        draw_heat(world, meter, &layout.heaters)
     } else {
         Heating::Unheated
     };
@@ -187,10 +193,10 @@ fn take_crude(world: &World, id: u64) {
     }
 }
 
-/// Heats the column of the controller `id` a tick from its `heaters`: by steam where they hold
+/// Heats the column a tick from its `heaters`: by steam where they hold
 /// enough together, else by their burners' energy, which the controller's meter shows; or not at
 /// all.
-fn draw_heat(world: &World, id: u64, heaters: &[Pos]) -> Heating {
+fn draw_heat(world: &World, meter: &mut super::Meter, heaters: &[Pos]) -> Heating {
     if draw_liquid(world, heaters, crate::steam::key(), STEAM_A_TICK) {
         return Heating::Steam;
     }
@@ -201,7 +207,7 @@ fn draw_heat(world: &World, id: u64, heaters: &[Pos]) -> Heating {
         .map(|energy| energy.stored)
         .sum();
     if stored < BURNER_A_TICK {
-        crate::machine::note_drawn(world, id, 0, BURNER_A_TICK);
+        meter.add(0, BURNER_A_TICK);
         return Heating::Unheated;
     }
     let mut owed = BURNER_A_TICK;
@@ -212,7 +218,7 @@ fn draw_heat(world: &World, id: u64, heaters: &[Pos]) -> Heating {
             owed -= taken;
         }
     }
-    crate::machine::note_drawn(world, id, BURNER_A_TICK, BURNER_A_TICK);
+    meter.add(BURNER_A_TICK, BURNER_A_TICK);
     Heating::Burner
 }
 

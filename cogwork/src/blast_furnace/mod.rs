@@ -113,6 +113,7 @@ pub fn register(r: &mut Registry) {
             let state = state.texture("fire_bricks").front(front);
             if lit { state.light(GLOW) } else { state }
         })
+        .attach(&crate::sounds::CUE)
         .attach(&BLAST)
         .inventory(4)
         .opens(&BLAST_MENU);

@@ -188,7 +188,8 @@ dbd       s = #ingots/steel
 ### Bit Magazine
 
 Placed against a quarry of any kind, the Bit Magazine keeps its bit slot filled. Drill bits go
-into its four bit slots by tube or by hand, only bits with more than one use left. When the
+into its four bit slots by tube or by hand. Tubes refuse bits with one use left. If you put
+one in by hand, the magazine skips it. When the
 quarry's slot is empty, or its bit is down to its last use, the magazine puts in the first of its
 bits that this quarry takes: a stone bit never goes into an Iron Quarry, nor a steel one into a
 Gantry. The worn bit goes into its four worn-bit slots, where a [timber tube](tubes.md) or you

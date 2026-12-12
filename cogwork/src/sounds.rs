@@ -1,7 +1,35 @@
 //! Cogwork's sound events. Their files are `assets/sounds/<file><n>.ogg`, one picked at random,
-//! made with `tools/sfx.sh` from the prompts in `sounds.tsv`.
+//! made with `tools/sfx.sh` from the prompts in `sounds.tsv`. The workshop clips are trimmed
+//! to their cycles and levelled by family after generation.
 
-use weft_sdk::{Registry, Sound, sound_categories};
+use weft_sdk::{Component, Registry, Sound, World, sound_categories, value};
+
+value! {
+    /// Local time of the next work sound. Silence while unloaded costs no catch-up.
+    #[derive(Default)]
+    pub struct Cue {
+        pub next: u64,
+    }
+}
+
+pub static CUE: Component<Cue> = Component::named("cogwork:work_cue");
+
+impl Cue {
+    fn due(&mut self, now: u64, period: u64) -> bool {
+        if now < self.next {
+            return false;
+        }
+        self.next = now.saturating_add(period);
+        true
+    }
+}
+
+/// Call only while working. Short jobs can start between any two world ticks.
+pub fn due(world: &World, owner: u64, period: u64) -> bool {
+    world
+        .component_mut(owner, &CUE)
+        .is_some_and(|cue| cue.due(world.game_time(), period))
+}
 
 pub static SPRING_STROKE: Sound = Sound::named("engine.spring_stroke");
 pub static EMBER_STROKE: Sound = Sound::named("engine.ember_stroke");
@@ -100,7 +128,7 @@ static IN_WORLD: [(&Sound, &str, f32, f32, f32, f32); 45] = [
     (&WASHER, "washer/slosh", 0.9, 0.9, 1.1, 24.0),
     (&BLAST_FURNACE, "blast_furnace/roar", 1.0, 0.9, 1.05, 48.0),
     (&ANVIL_CLANG, "forge_anvil/clang", 1.0, 0.92, 1.08, 40.0),
-    (&STEAM_CHUFF, "steam_engine/chuff", 1.0, 0.92, 1.05, 48.0),
+    (&STEAM_CHUFF, "steam_engine/chuff", 0.65, 0.92, 1.05, 48.0),
     (&TRIP_HAMMER, "trip_hammer/strike", 1.0, 0.92, 1.05, 48.0),
     (&BOILER_HISS, "boiler/hiss", 0.6, 0.9, 1.1, 24.0),
     (&FLOTATION, "flotation_cell/bubble", 0.9, 0.9, 1.1, 32.0),
@@ -115,6 +143,7 @@ static IN_WORLD: [(&Sound, &str, f32, f32, f32, f32); 45] = [
 ];
 
 pub fn register(r: &mut Registry) {
+    r.entity_component(&CUE, Cue::default(), 0);
     for &(sound, file, volume, low, high, range) in &IN_WORLD {
         r.sound(sound)
             .files(&[&format!("{file}*")])
@@ -131,6 +160,22 @@ pub fn register(r: &mut Registry) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn short_jobs_always_have_one_sound_even_between_world_beats() {
+        for (ticks, period) in [(14, 30), (20, 34)] {
+            for start in 0..period {
+                let mut cue = Cue::default();
+                let heard: Vec<_> = (start..start + ticks)
+                    .filter(|&now| cue.due(now, period))
+                    .collect();
+                assert_eq!(heard, [start]);
+                assert!(!cue.due(start + period - 1, period));
+                assert!(cue.due(start + period, period));
+                assert!(!cue.due(start + period, period), "same tick");
+            }
+        }
+    }
 
     #[test]
     fn every_sound_has_files() {

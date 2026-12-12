@@ -92,6 +92,10 @@ into sand and gravel and, now and then, something better. Their driven counterpa
 screen and the grinding mill, do the same with engine energy, fed by tubes and the mill's water
 by liquid tube.
 
+The [processing guide](docs/processing.md) covers the tradeoff between speed and recovery.
+A single leaching vat takes twice as long per piece as a powered mill. Listen for the washer
+and mill when they start a batch, and check the power meter for shortages.
+
 ### Refinery
 
 A steel column 3 by 3 and 6 high distils crude oil, heated by steam or engine energy at its foot

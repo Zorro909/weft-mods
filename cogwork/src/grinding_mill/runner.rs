@@ -39,7 +39,7 @@ pub fn show(world: &World, id: u64, pos: Pos, grinder: &mut Grinder) {
     grinder.runner = crate::owned::place(world, id, grinder.runner, &RUNNER, feet, 0.0);
     let grinding = grinder.status() == Status::Grinding;
     crate::owned::keep_looping(world, id, grinder.runner, TURN, grinding);
-    if grinding && world.game_time().is_multiple_of(RUMBLE_EVERY) {
+    if grinding && crate::sounds::due(world, id, RUMBLE_EVERY) {
         world.play_sound(&crate::sounds::GRINDING_MILL, pos.center(), 1.0);
     }
 }

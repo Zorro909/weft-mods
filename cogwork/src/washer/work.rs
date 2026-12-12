@@ -4,14 +4,14 @@
 //! once the wash is done and its Common Ore Rubble is in the output; Ore Rubble already washed
 //! goes on to the output as it is.
 
-use weft_sdk::{Holder, StackData, SystemBatch, World};
+use weft_sdk::{Holder, SystemBatch, World};
 
 use super::{Status, WASHER, Wash, paddle};
 use crate::lib::{Pos, TypedWorld};
 use crate::liquid::HELD;
 use crate::machine::{self, Payment};
-use crate::rubble::raise::{pass_on, waiting};
-use crate::rubble::{Grade, ore_rubble};
+use crate::rubble::Grade;
+use crate::rubble::raise;
 
 /// Millibuckets of water one wash takes.
 pub const WATER_PER_WASH: u32 = 250;
@@ -60,21 +60,12 @@ fn lacks(water: u32, room: bool) -> Option<Status> {
 /// Washes the first Ore Rubble in the input of the washer `id` once it has what that takes and
 /// has paid for it, or passes it on when it is washed already.
 fn work(world: &World, id: u64, wash: &mut Wash) -> Status {
-    let inventory = world.inventory(Holder::block_id(id));
-    let input = inventory.group("input");
-    let Some((slot, ore, grade)) = waiting(&input) else {
-        return Status::Idle;
+    let transfer = match raise::prepare(world, id, washed) {
+        raise::Next::Idle => return Status::Idle,
+        raise::Next::Full => return Status::Full,
+        raise::Next::Ready(transfer) => transfer,
     };
-    let output = || inventory.group("output");
-    let Some(grade) = washed(grade) else {
-        return if pass_on(&input, slot, output()) {
-            Status::Idle
-        } else {
-            Status::Full
-        };
-    };
-    let product = ore_rubble(ore, grade, 1);
-    let room = crate::store::insert_into(output(), product, true).is_empty();
+    let room = transfer.room();
     if let Some(lack) = lacks(water(world, id), room) {
         return lack;
     }
@@ -83,8 +74,7 @@ fn work(world: &World, id: u64, wash: &mut Wash) -> Status {
         Payment::Paying => return Status::Washing,
         Payment::NoPower => return Status::NoPower,
     }
-    crate::store::insert_into(output(), product, false);
-    input.set(slot, input.get(slot).shrink(1));
+    transfer.finish();
     use_water(world, id);
     wash.spent = 0;
     Status::Washing

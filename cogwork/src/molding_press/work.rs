@@ -73,6 +73,17 @@ fn pressed_from(stacks: &[ItemStack], shape: &Shape) -> Option<Vec<ItemStack>> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_ram_returns_before_the_next_part() {
+        let clip: serde_json::Value = serde_json::from_str(include_str!(
+            "../../assets/animations/molding_press_ram.animation.json"
+        ))
+        .expect("press animation");
+        let press = &clip["animations"]["animation.molding_press_ram.press"];
+        let cycle = (PRESS_COST / DRAW) as f64 / 20.0;
+        assert!(press["animation_length"].as_f64().unwrap() < cycle);
+    }
+
     use super::*;
 
     #[test]

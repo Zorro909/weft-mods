@@ -39,7 +39,7 @@ pub fn show(world: &World, id: u64, pos: Pos, front: weft_sdk::Dir, float: &mut 
     float.rotor = crate::owned::place(world, id, float.rotor, &ROTOR, pos.floor_middle(), yaw);
     let floating = float.status() == Status::Floating;
     crate::owned::keep_looping(world, id, float.rotor, SPIN, floating);
-    if floating && world.game_time().is_multiple_of(BUBBLE_EVERY) {
+    if floating && crate::sounds::due(world, id, BUBBLE_EVERY) {
         world.play_sound(&crate::sounds::FLOTATION, pos.center(), 1.0);
     }
 }

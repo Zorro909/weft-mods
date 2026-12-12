@@ -47,7 +47,7 @@ pub fn show(world: &World, id: u64, pos: Pos, front: Dir, engine: &mut SteamEngi
     let yaw = crate::owned::yaw(front);
     engine.rig = crate::owned::place(world, id, engine.rig, &RIG, pos.floor_middle(), yaw);
     crate::owned::keep_looping(world, id, engine.rig, RUN, running);
-    if !running || !world.game_time().is_multiple_of(TURN_TICKS / 2) {
+    if !running || !crate::sounds::due(world, id, TURN_TICKS / 2) {
         return;
     }
     let ahead = front.offset();

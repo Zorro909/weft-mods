@@ -101,7 +101,7 @@ pub static METER: Component<Meter> = Component::named("cogwork:meter");
 
 impl Meter {
     /// Adds a draw of `drawn` of `wanted` to this tick's.
-    fn add(&mut self, drawn: i64, wanted: i64) {
+    pub fn add(&mut self, drawn: i64, wanted: i64) {
         self.drawn += drawn;
         self.wanted += wanted;
     }

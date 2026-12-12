@@ -38,7 +38,7 @@ pub fn tick(batch: &mut SystemBatch<Blast>) {
             }
             Err(problem) => blast.set_unbuilt(problem),
         }
-        show(&world, pos, blast.status() == Status::Smelting);
+        show(&world, id, pos, blast.status() == Status::Smelting);
     }
 }
 
@@ -71,7 +71,7 @@ fn smelt(world: &World, id: u64, blast: &mut Blast, ticks: u32, layout: &Layout)
 
 /// Shows the furnace at `pos` smelting or not: its tap hole glowing, sparks out of its top, and
 /// a roar.
-fn show(world: &World, pos: Pos, smelting: bool) {
+fn show(world: &World, id: u64, pos: Pos, smelting: bool) {
     crate::machine::show_working(world, pos, smelting);
     if !smelting {
         return;
@@ -79,7 +79,7 @@ fn show(world: &World, pos: Pos, smelting: bool) {
     let time = world.game_time();
     let front = crate::machine::front(world, pos);
     let middle = pos.toward(front.opposite());
-    if time.is_multiple_of(ROAR_EVERY) {
+    if crate::sounds::due(world, id, ROAR_EVERY) {
         world.play_sound(&crate::sounds::BLAST_FURNACE, middle.center(), 1.0);
     }
     if time.is_multiple_of(SPARKS_EVERY) {
