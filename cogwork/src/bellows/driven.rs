@@ -14,7 +14,7 @@
 
 use strum::{IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Component, ENERGY, EntityKind, Menu, Output, Registry, S, SystemBatch, Ui, World,
+    Arg, Component, ENERGY, EntityKind, Holder, Menu, Output, Registry, S, SystemBatch, Ui, World,
     component_flags, value,
 };
 
@@ -124,13 +124,10 @@ pub fn register(r: &mut Registry) {
     );
     r.system(&DRAFT, tick);
     super::block(r.block(&DRIVEN_BELLOWS), "driven_bellows")
-        .entity(|entity| {
-            entity
-                .attach(&DRAFT)
-                .attach(&crate::owned::LOOPING)
-                .attach_with(&ENERGY, machine::energy(STORES, MAX_IN))
-                .attach(&machine::METER)
-        })
+        .attach(&DRAFT)
+        .attach(&crate::owned::LOOPING)
+        .attach_with(&ENERGY, machine::energy(STORES, MAX_IN))
+        .attach(&machine::METER)
         .opens(&DRIVEN_MENU);
     r.menu(&DRIVEN_MENU).screen(screen);
     // Small enough to stay inside the block, so aiming at it aims at the block.
@@ -143,14 +140,14 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &DRAFT)
+        .component(Holder::block_id(owner), &DRAFT)
         .is_some_and(|draft| draft.bag == id)
 }
 
 /// Whether the driven bellows `id` blows now.
 pub fn blowing(world: &World, id: u64) -> bool {
     world
-        .component(id, &DRAFT)
+        .component(Holder::block_id(id), &DRAFT)
         .is_some_and(|draft| draft.blows_at(world.game_time()))
 }
 
@@ -165,11 +162,11 @@ pub fn take(world: &World, id: u64, wanted: u32) -> u32 {
 /// Every driven bellows: fed this tick or not, and its bag pumping while it is.
 fn tick(batch: &mut SystemBatch<Draft>) {
     let world = batch.world();
-    for (id, draft, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, draft, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&DRIVEN_BELLOWS) {
             continue;
         }

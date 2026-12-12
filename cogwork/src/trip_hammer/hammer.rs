@@ -4,7 +4,7 @@
 //! `assets/animations/trip_hammer_hammer.animation.json`, falling onto the bloom and rising again;
 //! at the strike it clangs, sparks fly off the bloom and the steam that lifted it hisses out.
 
-use weft_sdk::{Dir, EntityKind, Output, Registry, Vec3, World};
+use weft_sdk::{Dir, EntityKind, Holder, Output, Registry, Vec3, World};
 
 use super::strike::Step;
 use super::{HAMMERING, Hammering};
@@ -35,7 +35,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &HAMMERING)
+        .component(Holder::block_id(owner), &HAMMERING)
         .is_some_and(|hammering| hammering.hammer == id)
 }
 

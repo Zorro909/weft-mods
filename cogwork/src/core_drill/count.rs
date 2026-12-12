@@ -26,11 +26,11 @@ pub type OreKind = Option<(u64, ItemKey)>;
 pub fn tick(batch: &mut SystemBatch<Core>) {
     let world = batch.world();
     let mut kinds: HashMap<u32, OreKind> = HashMap::new();
-    for (id, core, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, core, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&CORE_DRILL) {
             continue;
         }

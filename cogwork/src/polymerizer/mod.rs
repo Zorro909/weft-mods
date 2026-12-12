@@ -11,8 +11,8 @@ mod work;
 
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, ENERGY, Facings, Holder, Holds, ItemStack, Menu, Registry, S, Slots,
-    Toward, Ui, World, component_flags, tool_tier, value,
+    Arg, Block, Component, ENERGY, Facings, Holder, ItemStack, Menu, Registry, S, Slots, Toward,
+    Ui, World, component_flags, tool_tier, value,
 };
 
 use crate::liquid::HELD;
@@ -83,14 +83,11 @@ pub fn register(r: &mut Registry) {
         .hardness(4.0)
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
-        .entity(|entity| {
-            entity
-                .attach(&POLYMERIZING)
-                .attach(&HELD)
-                .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
-                .attach(&crate::machine::METER)
-                .inventory(CATALYSTS + OUTPUT)
-        })
+        .attach(&POLYMERIZING)
+        .attach(&HELD)
+        .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
+        .attach(&crate::machine::METER)
+        .inventory(CATALYSTS + OUTPUT)
         .opens(&POLYMERIZER_MENU)
         .tab(&crate::TAB);
     r.menu(&POLYMERIZER_MENU)

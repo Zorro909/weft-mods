@@ -19,7 +19,7 @@ key = { s = "#ingots/steel", W = "washer", c = "#cogs/iron" }
 [[shaped]]
 result = "clarifier"
 pattern = ["ici", "S S", "SSS"]
-key = { i = "#ingots/iron", c = "#cogs/iron", S = "#smooth_stone" }
+key = { i = "#ingots/iron", c = "#cogs/iron", S = "#smooth_rock" }
 
 [[shaped]]
 result = "core_drill"

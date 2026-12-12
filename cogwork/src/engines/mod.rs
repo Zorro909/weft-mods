@@ -12,8 +12,8 @@ mod wind;
 pub use model::turn;
 use strum::FromRepr;
 use weft_sdk::{
-    Arg, Block, Component, ENERGY, Energy, Holder, Holds, Item, ItemStack, Menu, Registry, S,
-    Slots, Ui, World, abi, component_flags, ratio, tool_tier, value,
+    Arg, Block, Component, ENERGY, Energy, Holder, Item, ItemStack, Menu, Registry, S, Slots, Ui,
+    World, abi, component_flags, ratio, tool_tier, value,
 };
 
 pub static SPRING_ENGINE: Block = Block::named("spring_engine");
@@ -26,8 +26,7 @@ const EMBER_FUEL: &str = "#fuel !base:lava_bucket";
 value! {
     /// An engine's state: its kind (`Kind`), `heat` 0..1000, `overheated` (1 while it cools
     /// down), the ticks of fuel left burning out of `burn_max`, `stroke` (anything but 0 while
-    /// the piston makes a stroke), the piston entity, and the energy `wound` into a spring
-    /// engine's spring.
+    /// the piston makes a stroke), and the energy `wound` into the spring.
     #[derive(Default)]
     pub struct Engine {
         pub kind: u32,
@@ -36,6 +35,7 @@ value! {
         pub burn: u32,
         pub burn_max: u32,
         pub stroke: u32,
+        /// Former piston entity ID, kept for the saved layout.
         pub piston: u64,
         // Last, so engines saved before it load with their spring run down.
         pub wound: u32,
@@ -88,37 +88,32 @@ pub fn register(r: &mut Registry) {
         component_flags::SAVE | component_flags::SYNC_MENU,
     );
     r.system(&ENGINE, run::tick_engines);
-    piston::register(r);
     spring_engine(r);
     ember_engine(r);
 }
 
-/// A block entity without slots or a screen: it is wound with an empty hand.
+/// Wound with an empty hand, with no slots or screen.
 fn spring_engine(r: &mut Registry) {
     model::engine(r.block(&SPRING_ENGINE), "spring")
+        .animated_part(piston::SPRING_MODEL, piston::CLIP)
         .hardness(1.5)
         .mined_by("axe", tool_tier::HAND)
         .tab(&crate::TAB)
-        .entity(|entity| {
-            entity
-                .attach_with(&ENGINE, Engine::of(Kind::Spring))
-                .attach_with(&ENERGY, gives(1_000, 50))
-        });
+        .attach_with(&ENGINE, Engine::of(Kind::Spring))
+        .attach_with(&ENERGY, gives(1_000, 50));
 }
 
 /// Keeps its screen even for the wrench, which turns it while sneaking: tubes find its `fuel`
 /// slot through the menu it opens.
 fn ember_engine(r: &mut Registry) {
     model::engine(r.block(&EMBER_ENGINE), "ember")
+        .animated_part(piston::EMBER_MODEL, piston::CLIP)
         .hardness(3.0)
         .mined_by("axe", tool_tier::HAND)
         .tab(&crate::TAB)
-        .entity(|entity| {
-            entity
-                .attach_with(&ENGINE, Engine::of(Kind::Ember))
-                .attach_with(&ENERGY, gives(10_000, 200))
-                .inventory(1)
-        })
+        .attach_with(&ENGINE, Engine::of(Kind::Ember))
+        .attach_with(&ENERGY, gives(10_000, 200))
+        .inventory(1)
         .opens(&EMBER_MENU);
     r.menu(&EMBER_MENU)
         .group("fuel", Slots::single().accepts(EMBER_FUEL).holder())
@@ -194,13 +189,25 @@ fn ember_screen(ui: &mut Ui) {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use std::mem::{offset_of, size_of};
+
+    use super::{Engine, Kind};
 
     #[test]
-    fn the_spring_is_saved_after_all_that_came_before_it() {
-        use std::mem::offset_of;
-        assert_eq!(offset_of!(Engine, piston), 24, "as it always was");
-        assert_eq!(offset_of!(Engine, wound), 32, "the spring after it");
+    fn engine_state_keeps_the_layout_used_in_older_saves() {
+        assert_eq!(offset_of!(Engine, kind), 0);
+        assert_eq!(offset_of!(Engine, heat), 4);
+        assert_eq!(offset_of!(Engine, overheated), 8);
+        assert_eq!(offset_of!(Engine, burn), 12);
+        assert_eq!(offset_of!(Engine, burn_max), 16);
+        assert_eq!(offset_of!(Engine, stroke), 20);
+        assert_eq!(
+            offset_of!(Engine, piston),
+            24,
+            "slot for the old piston entity ID"
+        );
+        assert_eq!(offset_of!(Engine, wound), 32);
+        assert_eq!(size_of::<Engine>(), 40);
     }
 
     #[test]

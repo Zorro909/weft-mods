@@ -1,6 +1,6 @@
 //! The kinds of quarry, one row each: what the frame is built of, how large and how deep it digs,
 //! the bits it takes and how much Ore Rubble it brings up. Every kind is the same machine
-//! (`Dig`); which one a block entity is comes from its block, never from saved data.
+//! (`Dig`); the block determines its kind.
 //!
 //! A new kind is a row of `rows`, its block, its frame block and its rig's textures.
 

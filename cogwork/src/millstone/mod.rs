@@ -13,8 +13,8 @@ mod runner;
 use grind::TakenOut;
 use strum::{IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, Facings, Item, ItemStack, Output, Registry, StackData, SystemBatch, Tag,
-    Toward, Use, World, component_flags, tool_tier, value,
+    Arg, Block, Component, Facings, Holder, Item, ItemStack, Output, Registry, StackData,
+    SystemBatch, Tag, Toward, Use, World, component_flags, tool_tier, value,
 };
 
 use crate::ghost::{ItemKey, item_of, key_of};
@@ -101,7 +101,7 @@ pub fn register(r: &mut Registry) {
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
         .on_use(use_millstone)
-        .entity(|entity| entity.attach(&MILL))
+        .attach(&MILL)
         .tab(&crate::TAB);
     runner::register(r);
 }
@@ -109,11 +109,11 @@ pub fn register(r: &mut Registry) {
 /// Every millstone: its runner where it belongs, and its ring showing what it holds.
 fn tick(batch: &mut SystemBatch<Mill>) {
     let world = batch.world();
-    for (id, mill, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, mill, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&MILLSTONE) {
             continue;
         }
@@ -140,8 +140,8 @@ fn grist(water: bool, sand: bool) -> &'static str {
 fn use_millstone(click: &mut Use) -> bool {
     let world = click.world();
     let pos = Pos::from(click.pos());
-    let id = world.block_entity(pos);
-    let Some(mut mill) = world.component(id, &MILL) else {
+    let id = world.block_instance(pos);
+    let Some(mut mill) = world.component(Holder::block_id(id), &MILL) else {
         return false;
     };
     let player = click.player();

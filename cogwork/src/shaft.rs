@@ -69,7 +69,7 @@ fn model<'s>(props: &Props, state: State<'s>, model: &HubAndArms) -> State<'s> {
     crate::boxes::draw(state.texture(model.texture("particle")), &pieces)
 }
 
-/// Reaches the `block` shaft at `pos` toward every conductor and every block entity that holds
+/// Reaches the `block` shaft at `pos` toward every conductor and every block instance that holds
 /// energy. `CONDUCTOR` is the engine's own tag.
 fn refresh(world: &World, pos: Pos, block: &Block) {
     let shaft = world.block_typed(pos);

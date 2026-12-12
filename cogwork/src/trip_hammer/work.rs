@@ -2,7 +2,7 @@
 //! (`strike`), paying a strike's steam as it strikes and putting the ingot out and taking the
 //! bloom in with the last, then show it: the bloom glowing on the anvil and the hammer falling.
 
-use weft_sdk::{StackData, SystemBatch, World};
+use weft_sdk::{Holder, StackData, SystemBatch, World};
 
 use super::strike::{STEAM_A_STRIKE, Step};
 use super::{Hammering, TRIP_HAMMER, hammer};
@@ -12,11 +12,11 @@ use crate::steel::{STEEL_BLOOM, STEEL_INGOT};
 
 pub fn tick(batch: &mut SystemBatch<Hammering>) {
     let world = batch.world();
-    for (id, hammering, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, hammering, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&TRIP_HAMMER) {
             continue;
         }
@@ -38,25 +38,27 @@ pub fn tick(batch: &mut SystemBatch<Hammering>) {
 
 /// The first slot of the input of the trip hammer `id` that holds a steel bloom.
 fn bloom_slot(world: &World, id: u64) -> Option<u32> {
-    let input = world.inventory(id).group("input");
+    let input = world.inventory(Holder::block_id(id)).group("input");
     (0..input.len()).find(|&slot| input.get(slot).item == STEEL_BLOOM.id())
 }
 
 fn output(world: &World, id: u64) -> weft_sdk::SlotGroup<'static> {
-    world.inventory(id).group("output")
+    world.inventory(Holder::block_id(id)).group("output")
 }
 
 /// Puts the ingot the trip hammer `id` forged into its output, then takes its bloom out of
 /// `slot` of the input.
 fn forge(world: &World, id: u64, slot: u32) {
     crate::store::insert_into(output(world, id), STEEL_INGOT.stack(1), false);
-    let input = world.inventory(id).group("input");
+    let input = world.inventory(Holder::block_id(id)).group("input");
     input.set(slot, input.get(slot).shrink(1));
 }
 
 /// Millibuckets of steam the trip hammer `id` holds.
 fn steam(world: &World, id: u64) -> u32 {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     if held.liquid == crate::steam::key() {
         held.amount
     } else {

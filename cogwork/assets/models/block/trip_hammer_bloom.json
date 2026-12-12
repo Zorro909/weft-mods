@@ -2,7 +2,7 @@
 	"format_version": "26.3",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"stone": "base:block/smooth_stone",
+		"stone": "base:block/simple_smooth_limestone",
 		"particle": "block/forge_anvil",
 		"anvil": "block/forge_anvil",
 		"frame": "block/steel_block",

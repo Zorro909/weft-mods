@@ -2,7 +2,7 @@
 //! its energy out of both ends of its flywheel's axle, note on its meter what left it, then show
 //! it: the rig running, chuffing and letting out puffs of steam.
 
-use weft_sdk::{ENERGY, SystemBatch, World};
+use weft_sdk::{ENERGY, Holder, SystemBatch, World};
 
 use super::{STEAM_ENGINE, Status, SteamEngine, rig, run};
 use crate::lib::{Pos, TypedWorld};
@@ -10,11 +10,11 @@ use crate::liquid::HELD;
 
 pub fn tick(batch: &mut SystemBatch<SteamEngine>) {
     let world = batch.world();
-    for (id, engine, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, engine, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&STEAM_ENGINE) {
             continue;
         }
@@ -35,7 +35,9 @@ pub fn tick(batch: &mut SystemBatch<SteamEngine>) {
 
 /// Runs the engine `id` on its steam for `ticks`, as far as it can; the energy it made.
 fn run_for(world: &World, id: u64, engine: &mut SteamEngine, ticks: u32) -> i64 {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     let steam = if held.liquid == crate::steam::key() {
         held.amount
     } else {
@@ -59,6 +61,6 @@ fn run_for(world: &World, id: u64, engine: &mut SteamEngine, ticks: u32) -> i64 
 /// The energy the engine `id` holds.
 fn stored(world: &World, id: u64) -> i64 {
     world
-        .component(id, &ENERGY)
+        .component(Holder::block_id(id), &ENERGY)
         .map_or(0, |energy| energy.stored)
 }

@@ -2,7 +2,7 @@
 //! water out of its front, settle its muddy water for the ticks the call stands for (`settle`),
 //! then show it: water in the tank while it holds any, and the rake turning while it settles.
 
-use weft_sdk::{Dir, SystemBatch, World};
+use weft_sdk::{Dir, Holder, SystemBatch, World};
 
 use super::settle::Basin;
 use super::{CLARIFIER, Settle, Status, rake};
@@ -15,11 +15,11 @@ static CLAY_BALL: weft_sdk::Item = weft_sdk::Item::named("base:clay_ball");
 
 pub fn tick(batch: &mut SystemBatch<Settle>) {
     let world = batch.world();
-    for (id, settle, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, settle, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&CLARIFIER) {
             continue;
         }
@@ -39,7 +39,7 @@ pub fn tick(batch: &mut SystemBatch<Settle>) {
 /// Settles the muddy water of the clarifier `id` for `ticks`, a clay ball into its output when a
 /// bucket gives one.
 fn work(world: &World, id: u64, settle: &mut Settle, ticks: u32) -> Status {
-    let output = || world.inventory(id).group("output");
+    let output = || world.inventory(Holder::block_id(id)).group("output");
     let clay = CLAY_BALL.stack(1);
     let clay_room = crate::store::insert_into(output(), clay, true).is_empty();
     let mut basin = Basin {
@@ -63,7 +63,9 @@ fn work(world: &World, id: u64, settle: &mut Settle, ticks: u32) -> Status {
 
 /// Millibuckets of muddy water the clarifier `id` holds.
 fn muddy(world: &World, id: u64) -> u32 {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     if held.liquid == crate::muddy_water::key() {
         held.amount
     } else {

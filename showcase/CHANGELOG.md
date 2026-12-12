@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.6 - 2026-12-11
+
+### Changed
+
+- Builds against Weft v26.12.1. The gallery stands its blocks on limestone bricks, base's new name for stone bricks.
+
+## 0.3.5 - 2026-11-28
+
+### Changed
+
+- Builds against Weft v26.11.8.
+
+### Fixed
+
+- The demo flies clear of the oak canopy on the way to the lake.
+
 ## 0.3.4 - 2026-11-22
 
 ### Changed

@@ -4,7 +4,7 @@
 //! runs it loops the clip `run` of `assets/animations/steam_engine_rig.animation.json`, a turn
 //! of the flywheel a second, and chuffs, with a puff of steam out of the cylinder, twice a turn.
 
-use weft_sdk::{Dir, EntityKind, Output, Registry, Vec3, World};
+use weft_sdk::{Dir, EntityKind, Holder, Output, Registry, Vec3, World};
 
 use super::{STEAM_ENGINE_STATE, SteamEngine};
 use crate::lib::Pos;
@@ -37,7 +37,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &STEAM_ENGINE_STATE)
+        .component(Holder::block_id(owner), &STEAM_ENGINE_STATE)
         .is_some_and(|engine| engine.rig == id)
 }
 

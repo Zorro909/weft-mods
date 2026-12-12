@@ -4,7 +4,7 @@
 //! `assets/animations/seismic_thumper_weight.animation.json`: it falls onto the strike plate, then
 //! is wound up again. The ground booms and dust flies off the plate.
 
-use weft_sdk::{Dir, EntityKind, Output, Particle, Registry, Vec3, World};
+use weft_sdk::{Dir, EntityKind, Holder, Output, Particle, Registry, Vec3, World};
 
 use super::SURVEY;
 use crate::lib::Pos;
@@ -30,7 +30,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &SURVEY)
+        .component(Holder::block_id(owner), &SURVEY)
         .is_some_and(|survey| survey.weight == id)
 }
 

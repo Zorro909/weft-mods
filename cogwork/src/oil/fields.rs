@@ -216,11 +216,11 @@ fn soak(p: &mut Plan, puddle: Pos, dx: i32, dz: i32) {
 
 #[cfg(test)]
 mod tests {
+    use base_api::consts::SEA;
+
     use super::*;
 
     const MIDDLE: Pos = Pos::new(100, -10, 200);
-    /// The lowest a field starts: base's sea level, as nothing on the grid stands under the sea.
-    const SEA: i32 = 63;
 
     fn field(radius: i32, seep: u64) -> Field {
         Field {
@@ -248,6 +248,7 @@ mod tests {
             assert!((RADIUS[0]..=RADIUS[1]).contains(&made.radius), "radius");
             assert!((DEPTH[0]..=DEPTH[1]).contains(&made.depth), "depth");
         }
+        // No field starts under the sea, as nothing on the grid stands there.
         let lowest = SEA - SEEP_STEP - DEPTH[1] - RADIUS[1];
         assert!(lowest > -32, "above the floor of the world: {lowest}");
     }

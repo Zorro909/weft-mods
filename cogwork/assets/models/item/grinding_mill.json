@@ -2,8 +2,8 @@
 	"format_version": "26.3",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"particle": "base:block/smooth_stone",
-		"stone": "base:block/smooth_stone",
+		"particle": "base:block/simple_smooth_limestone",
+		"stone": "base:block/simple_smooth_limestone",
 		"tub": "base:block/planks_spruce",
 		"post": "base:block/log_oak",
 		"beam": "base:block/planks_oak",

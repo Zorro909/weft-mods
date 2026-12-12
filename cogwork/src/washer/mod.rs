@@ -14,8 +14,8 @@ mod work;
 
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, ENERGY, Facings, Holder, Holds, ItemStack, Menu, Registry, S, Slots,
-    Toward, Ui, World, component_flags, tool_tier, value,
+    Arg, Block, Component, ENERGY, Facings, Holder, ItemStack, Menu, Registry, S, Slots, Toward,
+    Ui, World, component_flags, tool_tier, value,
 };
 
 use crate::liquid::HELD;
@@ -96,15 +96,12 @@ pub fn register(r: &mut Registry) {
         .hardness(2.5)
         .mined_by("axe", tool_tier::HAND)
         .sound_group("base:block.wood")
-        .entity(|entity| {
-            entity
-                .attach(&WASH)
-                .attach(&HELD)
-                .attach(&crate::owned::LOOPING)
-                .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
-                .attach(&crate::machine::METER)
-                .inventory(INPUT + OUTPUT)
-        })
+        .attach(&WASH)
+        .attach(&HELD)
+        .attach(&crate::owned::LOOPING)
+        .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
+        .attach(&crate::machine::METER)
+        .inventory(INPUT + OUTPUT)
         .opens(&WASHER_MENU)
         .tab(&crate::TAB);
     r.menu(&WASHER_MENU)

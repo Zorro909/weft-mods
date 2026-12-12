@@ -1,7 +1,7 @@
 //! Every Bit Magazine's tick: find the quarry its feed points into, swap a bit if that quarry
 //! needs one (`swap`), and show it: the drum turning a quarter and a clack at each swap.
 
-use weft_sdk::{ItemStack, Output, SlotGroup, SystemBatch, World};
+use weft_sdk::{Holder, ItemStack, Output, SlotGroup, SystemBatch, World};
 
 use super::swap::{Seen, Swap, plan};
 use super::{BIT_MAGAZINE, DRUM, MAGAZINE, Magazine, Status, uses_left};
@@ -14,11 +14,11 @@ const SWAP: &str = "swap";
 
 pub fn tick(batch: &mut SystemBatch<Magazine>) {
     let world = batch.world();
-    for (id, magazine, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, magazine, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&BIT_MAGAZINE) {
             continue;
         }
@@ -37,7 +37,7 @@ pub fn tick(batch: &mut SystemBatch<Magazine>) {
 
 pub fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &MAGAZINE)
+        .component(Holder::block_id(owner), &MAGAZINE)
         .is_some_and(|magazine| magazine.drum == id)
 }
 
@@ -47,11 +47,14 @@ fn serve(world: &World, id: u64, at: Pos) -> (Status, bool) {
     let Some(kind) = Kind::of(world.block_typed(at)) else {
         return (Status::NoQuarry, false);
     };
-    let quarry = world.block_entity(at);
-    let Some(slot) = world.inventory(quarry).find_group(bit::GROUP) else {
+    let quarry = world.block_instance(at);
+    let Some(slot) = world
+        .inventory(Holder::block_id(quarry))
+        .find_group(bit::GROUP)
+    else {
         return (Status::NoQuarry, false);
     };
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let bits = inventory.group("bits");
     let output = || inventory.group("output");
     let fitted = slot.get(0);

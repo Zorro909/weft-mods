@@ -46,7 +46,7 @@ so tubes couldn't tell a liquid tank from an item slot.
 
 ## Energy
 
-Engines push into any block entity that takes `core:energy` (up to 200 a tick), and the
+Engines push into any block that takes `core:energy` (up to 200 a tick), and the
 quarries, leveler, assembly bench, timber tube and driven bellows take energy from any mod's
 engines, generators or cables in the same way.
 
@@ -56,7 +56,7 @@ cables and machines.
 ## Furnaces
 
 The [bellows](bellows.md) speed up a furnace through a step on base's `base:smelt_time` chain:
-when a furnace asks the chain with its block entity in the query, as base's furnace does, the
+when a furnace asks the chain with its position in the query, as base's furnace does, the
 step halves the time while a bellows beside that block points at it and blows. Any mod's
 furnace that asks the chain that way is blown too.
 

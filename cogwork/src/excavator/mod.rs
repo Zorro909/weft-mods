@@ -22,8 +22,8 @@ mod rig;
 
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, ENERGY, Holder, Holds, ItemStack, Registry, S, Slots, Ui, Vec3, World,
-    abi, component_flags, value,
+    Arg, Block, Component, ENERGY, Holder, ItemStack, Registry, S, Slots, Ui, Vec3, World, abi,
+    component_flags, value,
 };
 
 pub static EXCAVATOR: Block = Block::named("excavator");
@@ -191,15 +191,12 @@ fn quarry(r: &mut Registry, kind: &'static Kind) {
         .hardness(kind.hardness)
         .sound_group(kind.sound_group)
         .on_break(crate::loading::let_go)
-        .entity(move |entity| {
-            entity
-                .attach(&DIG)
-                .attach(&rig::RIG)
-                .attach_with(&ENERGY, power::smallest_store())
-                .attach(&crate::machine::METER)
-                .attach(&crate::liquid::HELD)
-                .inventory(inventory)
-        })
+        .attach(&DIG)
+        .attach(&rig::RIG)
+        .attach_with(&ENERGY, power::smallest_store())
+        .attach(&crate::machine::METER)
+        .attach(&crate::liquid::HELD)
+        .inventory(inventory)
         .opens(kind.menu);
     let (cols, rows) = OUTPUT_SLOTS;
     let mut menu = r
@@ -231,11 +228,11 @@ pub fn insert(world: &World, at: Holder, stack: ItemStack, simulate: bool) -> Op
     Some(crate::store::insert_into(slots, stack, simulate))
 }
 
-/// The block a block entity, or the block, `at` is.
+/// The block held by position or by instance ID.
 fn block_of(world: &World, at: Holder) -> Option<crate::lib::BlockState> {
     let pos = match at.kind {
         abi::holder::BLOCK => Pos::from(at.pos),
-        abi::holder::ENTITY => Pos::from(world.entity(at.entity)?.block_pos()),
+        abi::holder::BLOCK_ID => Pos::from(world.block_location(at.entity)?),
         _ => return None,
     };
     Some(world.block_typed(pos))

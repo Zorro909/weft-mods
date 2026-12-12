@@ -5,7 +5,7 @@
 //! Rubble of another grade goes on to the output as it is. One step a call: missed ticks leach
 //! nothing.
 
-use weft_sdk::{Dir, Output, Particle, StackData, SystemBatch, Vec3, World};
+use weft_sdk::{Dir, Holder, Output, Particle, StackData, SystemBatch, Vec3, World};
 
 use super::{ACID_HELD, LEACHING_VAT, Leach, Status};
 use crate::lib::{Pos, TypedWorld};
@@ -28,11 +28,11 @@ const SURFACE: f64 = 10.0 / 16.0;
 
 pub fn tick(batch: &mut SystemBatch<Leach>) {
     let world = batch.world();
-    for (id, leach, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, leach, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&LEACHING_VAT) {
             continue;
         }
@@ -82,7 +82,7 @@ fn draw_acid(world: &World, pos: Pos, front: Dir, leach: &mut Leach, ticks: u32)
 /// Leaches the first Ore Rubble in the input of the vat `id` once it has its acid and has paid
 /// for it, or passes it on when its grade is not leached.
 fn work(world: &World, id: u64, leach: &mut Leach) -> Status {
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let input = inventory.group("input");
     let Some((slot, ore, grade)) = waiting(&input) else {
         return Status::Idle;

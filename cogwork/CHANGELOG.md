@@ -113,6 +113,8 @@
 
 ### Changed
 
+- The new machines and showcase run on Weft v26.12.1. The millstone, grinding mill and
+  clarifier take any smooth rock. Quarries process sandstone as rubble and copper as ore.
 - The Gantry Excavator is made of composite panels and plastic gears around a Steel Excavator,
   and builds its frame of composite panels on steel, a panel every four blocks, from new frame
   slots; the block that took a panel gives it back when broken. Its frames already standing in a
@@ -129,6 +131,18 @@
 - Liquid tubes now join quarries, which take lubricant.
 - Ember engines no longer burn lava: their fuel slot refuses lava buckets. A lava bucket already
   in one stays in its slot unburnt until taken out. Lava burns in the firebox instead.
+
+## 0.4.5 - 2026-12-11
+
+### Changed
+
+- Builds against Weft v26.12.1. Stone tubes are made from any smooth stone (`#smooth_rock`): smooth limestone, basalt, marble, sandstone or granite. Stone cogs and ember engines take any cobbled stone.
+
+## 0.4.4 - 2026-11-28
+
+### Changed
+
+- Builds against Weft v26.11.8. Spring and ember engine pistons animate as part of the block.
 
 ## 0.4.3 - 2026-11-22
 

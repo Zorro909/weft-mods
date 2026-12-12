@@ -8,8 +8,8 @@
 
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, EntityKind, Output, Registry, StackData, SystemBatch, Use, Vec3, World,
-    component_flags, tool_tier, value,
+    Arg, Block, Component, EntityKind, Holder, Output, Registry, StackData, SystemBatch, Use, Vec3,
+    World, component_flags, tool_tier, value,
 };
 
 use crate::lib::{Pos, TypedWorld};
@@ -134,7 +134,7 @@ pub fn register(r: &mut Registry) {
         .mined_by("axe", tool_tier::HAND)
         .sound_group("base:block.wood")
         .on_use(use_sieve)
-        .entity(|entity| entity.attach(&SIFT))
+        .attach(&SIFT)
         .tab(&crate::TAB);
     // Small enough to stay inside the frame, so aiming at it aims at the block.
     crate::owned::kind(r.entity(&TRAY), claims)
@@ -146,18 +146,18 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &SIFT)
+        .component(Holder::block_id(owner), &SIFT)
         .is_some_and(|sift| sift.tray == id)
 }
 
 /// Every sieve: its tray where it belongs, and a heap on its mesh while it holds a load.
 fn tick(batch: &mut SystemBatch<Sift>) {
     let world = batch.world();
-    for (id, sift, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, sift, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&SIEVE) {
             continue;
         }
@@ -178,8 +178,8 @@ fn tick(batch: &mut SystemBatch<Sift>) {
 fn use_sieve(click: &mut Use) -> bool {
     let world = click.world();
     let pos = Pos::from(click.pos());
-    let id = world.block_entity(pos);
-    let Some(mut sift) = world.component(id, &SIFT) else {
+    let id = world.block_instance(pos);
+    let Some(mut sift) = world.component(Holder::block_id(id), &SIFT) else {
         return false;
     };
     let player = click.player();

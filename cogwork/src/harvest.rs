@@ -4,7 +4,7 @@
 //! A block that keeps what it holds on its item (a loaded millstone, sieve or forge anvil, an acid
 //! tank or a leaching vat with its liquids) keeps it here too.
 
-use weft_sdk::{Component, Item, ItemStack, LootCtx, LootSource, StackData, Value, World};
+use weft_sdk::{Component, Holder, Item, ItemStack, LootCtx, LootSource, StackData, Value, World};
 
 use crate::lib::{BlockState, Pos};
 
@@ -46,7 +46,7 @@ pub fn cost(block_state: BlockState, base: f32, per_hardness: f32) -> i64 {
 /// drops what `keep` says, only when the most that could be fits there: a quarry's chance of one
 /// more is rolled only then, so a full output can't wait out a lucky roll and take a poor one.
 pub fn harvest(world: &World, id: u64, cell: Pos, block_state: BlockState, keep: Keep) -> Harvest {
-    let output = || world.inventory(id).group("output");
+    let output = || world.inventory(Holder::block_id(id)).group("output");
     let tool = ItemStack::new(TOOL.id(), 1);
     // The loot table is the block's, whatever its properties.
     let name = block_state.block_name();
@@ -66,7 +66,7 @@ pub fn harvest(world: &World, id: u64, cell: Pos, block_state: BlockState, keep:
             }
         };
         carry_onto(kept, is_own, |stack| {
-            with_carried(world, world.block_entity(cell), stack)
+            with_carried(world, world.block_instance(cell), stack)
         })
     };
     if kept(&mut || crate::chance::LUCKIEST)
@@ -89,7 +89,7 @@ pub fn harvest(world: &World, id: u64, cell: Pos, block_state: BlockState, keep:
 }
 
 /// `drops` with `carry` done to the first stack that `is_own`, the broken block's own item, as
-/// the engine puts what a block entity carries on the item it drops.
+/// the engine puts what a block carries on the item it drops.
 fn carry_onto(
     mut drops: Vec<ItemStack>,
     is_own: impl Fn(u32) -> bool,
@@ -101,26 +101,26 @@ fn carry_onto(
     drops
 }
 
-/// `stack` with what the block entity `entity` carries. The engine does this only for the drops
+/// `stack` with what the block instance `id` carries. The engine does this only for the drops
 /// `break_block` makes, which a machine goes without, and the SDK reads a component only by its
 /// handle: so these are cogwork's own, the millstone's, the sieve's, the forge anvil's, the acid
 /// tank's and the leaching vat's.
-fn with_carried(world: &World, entity: u64, stack: ItemStack) -> ItemStack {
-    let stack = with_component(world, entity, stack, &crate::millstone::MILL);
-    let stack = with_component(world, entity, stack, &crate::sieve::SIFT);
-    let stack = with_component(world, entity, stack, &crate::forge_anvil::FORGING);
-    let stack = with_component(world, entity, stack, &crate::acid_tank::BREW);
-    with_component(world, entity, stack, &crate::leaching_vat::LEACH)
+fn with_carried(world: &World, id: u64, stack: ItemStack) -> ItemStack {
+    let stack = with_component(world, id, stack, &crate::millstone::MILL);
+    let stack = with_component(world, id, stack, &crate::sieve::SIFT);
+    let stack = with_component(world, id, stack, &crate::forge_anvil::FORGING);
+    let stack = with_component(world, id, stack, &crate::acid_tank::BREW);
+    with_component(world, id, stack, &crate::leaching_vat::LEACH)
 }
 
-/// `stack` with `entity`'s value of `component`, if it has one.
+/// `stack` with `id`'s value of `component`, if it has one.
 fn with_component<T: Value>(
     world: &World,
-    entity: u64,
+    id: u64,
     stack: ItemStack,
     component: &Component<T>,
 ) -> ItemStack {
-    match world.component(entity, component) {
+    match world.component(Holder::block_id(id), component) {
         Some(value) => stack.with(component, value),
         None => stack,
     }
@@ -133,7 +133,7 @@ mod tests {
     const MILLSTONE: u32 = 40;
     const SIEVE: u32 = 41;
     const RUBBLE: u32 = 42;
-    /// Stands for the stack data of what a block entity carries.
+    /// Stands for the stack data of what a block carries.
     const CARRIED: u32 = 7;
 
     fn carried(stack: ItemStack) -> ItemStack {

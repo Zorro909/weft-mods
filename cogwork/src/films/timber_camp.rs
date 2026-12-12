@@ -10,8 +10,8 @@ use weft_sdk::{Dir, Shape};
 use super::camera::speeds;
 use super::ground::fell_near;
 use super::parts::{
-    CHEST, COBBLESTONE, FURNACE, STONE_BRICKS, WATER, area, axles, build_frame, fit_bit, fuel,
-    spring_engine, start_quarry, stock, stock_group, tubes, wind_spring,
+    CHEST, COBBLED_LIMESTONE, FURNACE, LIMESTONE_BRICKS, WATER, area, axles, build_frame, fit_bit,
+    fuel, spring_engine, start_quarry, stock, stock_group, tubes, wind_spring,
 };
 use super::site::{S1_TOP, above, lowered, lowered_block};
 use crate::bellows::HAND_BELLOWS;
@@ -97,19 +97,19 @@ fn millrace_and_wheel(set: &Set) {
         Pos::new(MILLRACE_X[0], S1_TOP - 1, 32),
         Pos::new(CATCH_PIT.x + 1, S1_TOP - 1, 34),
     );
-    set.fill(bed, BlockState::of(&COBBLESTONE));
+    set.fill(bed, BlockState::of(&COBBLED_LIMESTONE));
     for curb_z in [32, 34] {
         set.fill(
             area(
                 Pos::new(MILLRACE_X[0], S1_TOP, curb_z),
                 Pos::new(CATCH_PIT.x + 1, S1_TOP, curb_z),
             ),
-            BlockState::of(&STONE_BRICKS),
+            BlockState::of(&LIMESTONE_BRICKS),
         );
     }
     set.place(
         Pos::new(CATCH_PIT.x + 1, S1_TOP, 33),
-        BlockState::of(&STONE_BRICKS),
+        BlockState::of(&LIMESTONE_BRICKS),
     );
     set.fill(
         area(
@@ -118,7 +118,7 @@ fn millrace_and_wheel(set: &Set) {
         ),
         BlockState::AIR,
     );
-    set.place(CATCH_PIT.add_y(-1), BlockState::of(&COBBLESTONE));
+    set.place(CATCH_PIT.add_y(-1), BlockState::of(&COBBLED_LIMESTONE));
     set.place(CATCH_PIT, BlockState::AIR);
     set.place(CATCH_PIT.add_y(1), BlockState::AIR);
     set.place(WATER_SOURCE, BlockState::of(&WATER));
@@ -149,10 +149,10 @@ fn quarry(set: &Set) {
 /// Loads the hand tools, winds the spring engine, stocks the tubes, and starts the Timber Quarry.
 pub fn start(set: &Set) {
     let world = set.world();
-    if let Some(sift) = world.component_mut(world.block_entity(set.at(SIEVE_AT)), &SIFT) {
+    if let Some(sift) = world.component_mut(world.block_instance(set.at(SIEVE_AT)), &SIFT) {
         sift.load = Load::Rubble as u32;
     }
-    if let Some(mill) = world.component_mut(world.block_entity(set.at(MILLSTONE_AT)), &MILL) {
+    if let Some(mill) = world.component_mut(world.block_instance(set.at(MILLSTONE_AT)), &MILL) {
         if let Some(iron) = Ore::of("iron") {
             mill.ore = iron;
         }
@@ -166,7 +166,7 @@ pub fn start(set: &Set) {
     stock(
         set,
         TUBE_IN,
-        &["cogwork:rubble", "base:cobblestone", "base:raw_iron"],
+        &["cogwork:rubble", "base:cobbled_limestone", "base:raw_iron"],
         4,
     );
     wind_spring(set, SPRING_AT, 10_000);

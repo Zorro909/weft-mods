@@ -23,7 +23,7 @@ use crate::excavator::{EXCAVATOR, Frame, GANTRY_FRAME};
 use crate::lib::{BlockState, Pos};
 use crate::tube::{GILDED_TUBE, SORTING_TUBE, set_sample, sorting::ROW};
 
-static STONE: Block = Block::named("base:stone");
+static LIMESTONE: Block = Block::named("base:limestone");
 
 /// The one digging, the height in the world of the layer it mines when the film starts, and
 /// so how deep its pit is then.
@@ -44,6 +44,8 @@ pub const RAISED: Pos = Pos::new(BUILDER.x, BUILDER.y + 1, BUILDER.z - AREA_BEHI
 /// Where the digger's output is sorted, west of it in its own row, and the gilded stretch of
 /// the tubes between, along x.
 pub const SORTER: Pos = Pos::new(26, 0, DIGGER.z);
+/// The digger turns the rock under the pit into rubble.
+const SORTED: [(Dir, &str); 2] = [(Dir::North, "cogwork:rubble"), (Dir::South, "base:dirt")];
 const GILDED_X: [i32; 2] = [28, 30];
 /// The shaft from the hall: the row it leaves the hall in, and the column it turns north in
 /// to reach the digger's east side.
@@ -112,7 +114,7 @@ fn frame_and_pit(set: &Set) {
     build_frame(set, &frame, &GANTRY_FRAME);
     let wall_lo_y = pos.y - PIT_DEPTH - 16;
     let wall_hi_y = pos.y - 1;
-    let stone = BlockState::of(&STONE).id();
+    let stone = BlockState::of(&LIMESTONE).id();
     for (lo, hi) in [
         (
             Pos::new(frame.lo.x - 1, wall_lo_y, frame.lo.z - 1),
@@ -148,7 +150,7 @@ fn frame_and_pit(set: &Set) {
 }
 
 /// From the digger's west side along its row to the sorting tube, which has a chest on three
-/// sides: cobblestone north, dirt south, the rest west.
+/// sides: rubble north, dirt south, the rest west.
 fn output_line(set: &Set) {
     let on_row = |x: i32| Pos::new(x, 0, DIGGER.z);
     tubes(set, SORTER.toward(Dir::East), DIGGER.toward(Dir::West));
@@ -173,10 +175,9 @@ pub fn start(set: &Set) {
     );
     start_quarry(set, DIGGER, Dir::South, &GANTRY, DRILL.y);
 
-    let samples = [(Dir::North, "base:cobblestone"), (Dir::South, "base:dirt")];
     let world = set.world();
-    let sorter = world.block_entity(set.at(SORTER));
-    for (side, item) in samples {
+    let sorter = world.block_instance(set.at(SORTER));
+    for (side, item) in SORTED {
         if let Some(item) = Item::lookup(item) {
             set_sample(&world, sorter, side.face() * ROW as u32, item);
         }

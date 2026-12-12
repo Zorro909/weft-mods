@@ -11,8 +11,8 @@ mod work;
 
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, ENERGY, Facings, Holder, Holds, Item, ItemStack, Menu, Registry, S,
-    Slots, Toward, Ui, World, component_flags, tool_tier, value,
+    Arg, Block, Component, ENERGY, Facings, Holder, Item, ItemStack, Menu, Registry, S, Slots,
+    Toward, Ui, World, component_flags, tool_tier, value,
 };
 
 use crate::rubble::sifting::Pile;
@@ -83,14 +83,11 @@ pub fn register(r: &mut Registry) {
         .hardness(3.0)
         .mined_by("axe", tool_tier::HAND)
         .sound_group("base:block.wood")
-        .entity(move |entity| {
-            entity
-                .attach(&SHAKER)
-                .attach(&crate::owned::LOOPING)
-                .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
-                .attach(&crate::machine::METER)
-                .inventory(input + output)
-        })
+        .attach(&SHAKER)
+        .attach(&crate::owned::LOOPING)
+        .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
+        .attach(&crate::machine::METER)
+        .inventory(input + output)
         .opens(&SHAKER_MENU)
         .tab(&crate::TAB);
     r.menu(&SHAKER_MENU)

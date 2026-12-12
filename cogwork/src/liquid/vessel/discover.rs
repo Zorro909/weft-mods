@@ -28,7 +28,7 @@ impl Vessel {
     /// The holder whose block is at `pos`, if one is.
     pub fn at(world: &World, pos: Pos) -> Option<Vessel> {
         let block = world.block_typed(pos);
-        let id = world.block_entity(pos);
+        let id = world.block_instance(pos);
         let (capacity, kind) = if block.is(&TIMBER_LIQUID_TUBE) {
             let driven = timber_liquid_tube::is_driven(world, id);
             let kind = if driven { Kind::Driven } else { Kind::Tube };

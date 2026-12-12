@@ -11,7 +11,7 @@ use weft_sdk::{Dir, Item, ItemStack, Output};
 
 use super::camera::{between, on_orbit, speeds};
 use super::ground::ground_top;
-use super::parts::{COBBLESTONE, GRASS, engine, fuel};
+use super::parts::{COBBLED_LIMESTONE, GRASS, engine, fuel};
 use super::seep;
 use super::site::{above, lowered, lowered_block};
 use crate::leveler::LEVELER;
@@ -21,7 +21,7 @@ use crate::seismic_thumper::{SEISMIC_THUMPER, SURVEY, Status, oil, survey};
 
 static DIRT: Block = Block::named("base:dirt");
 static COARSE_DIRT: Block = Block::named("base:coarse_dirt");
-static MOSSY_COBBLESTONE: Block = Block::named("base:mossy_cobblestone");
+static MOSSY_COBBLED_LIMESTONE: Block = Block::named("base:mossy_cobbled_limestone");
 
 /// The height the markers and the leveler stand at (site coordinates): matches the average ground
 /// across the knoll square so cut and fill balance with no plinths or dirt cliffs.
@@ -107,7 +107,7 @@ pub fn build_thumper(set: &Set) {
         let top = ground_top(set, x, z);
         for y in 1..top {
             let block = world.block_typed(set.at(Pos::new(x, y, z)));
-            if block.is(&COBBLESTONE) || block.is(&MOSSY_COBBLESTONE) {
+            if block.is(&COBBLED_LIMESTONE) || block.is(&MOSSY_COBBLED_LIMESTONE) {
                 set.place(Pos::new(x, y, z), BlockState::of(&DIRT));
             }
         }
@@ -134,7 +134,7 @@ pub fn start_thumper(set: &Set) {
     let world = set.world();
     crate::markers::survey(&world, set.at(THUMPER_MARKERS[0]));
     let pos = set.at(THUMPER_AT);
-    let id = world.block_entity(pos);
+    let id = world.block_instance(pos);
     let marked = crate::markers::take_area(&world, pos);
     let area = survey::columns(marked, pos);
     if let Some(s) = world.component_mut(id, &SURVEY) {

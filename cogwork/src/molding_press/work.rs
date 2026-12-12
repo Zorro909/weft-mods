@@ -3,7 +3,7 @@
 //! taken, the mold wears and the part goes into the output together, as the ram comes down. One
 //! step a call: missed ticks press nothing.
 
-use weft_sdk::{ItemStack, StackData, SystemBatch, World};
+use weft_sdk::{Holder, ItemStack, StackData, SystemBatch, World};
 
 use super::molds::{Shape, shape_of};
 use super::{MOLDING_PRESS, Pressing, Status, ram};
@@ -16,11 +16,11 @@ const PRESS_COST: i64 = 400;
 
 pub fn tick(batch: &mut SystemBatch<Pressing>) {
     let world = batch.world();
-    for (id, state, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, state, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&MOLDING_PRESS) {
             continue;
         }
@@ -35,7 +35,7 @@ pub fn tick(batch: &mut SystemBatch<Pressing>) {
 
 /// Works on a press of the molding press `id`; its status, and whether it pressed a part now.
 fn work(world: &World, id: u64, state: &mut Pressing) -> (Status, bool) {
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let mold = inventory.group("mold");
     let Some(shape) = shape_of(mold.get(0)) else {
         return (Status::NoMold, false);

@@ -3,7 +3,7 @@
 //! drive head on top. While the clarifier settles it loops the clip `turn` of
 //! `assets/animations/clarifier_rake.animation.json`, slowly, half a turn every four seconds.
 
-use weft_sdk::{EntityKind, Registry, World};
+use weft_sdk::{EntityKind, Holder, Registry, World};
 
 use super::{SETTLE, Settle, Status};
 use crate::lib::Pos;
@@ -25,7 +25,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &SETTLE)
+        .component(Holder::block_id(owner), &SETTLE)
         .is_some_and(|settle| settle.rake == id)
 }
 

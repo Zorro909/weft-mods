@@ -28,18 +28,18 @@ const BURNER_TAKES: i64 = 600;
 
 pub fn register(r: &mut Registry) {
     formable(r.block(&REFINERY_CASING), None);
-    formable(r.block(&REFINERY_HEATER), Some("refinery_heater_port")).entity(|entity| {
-        let burner = crate::machine::energy(BURNER_HOLDS, BURNER_TAKES);
-        entity.attach(&HELD).attach_with(&ENERGY, burner)
-    });
+    let burner = crate::machine::energy(BURNER_HOLDS, BURNER_TAKES);
+    formable(r.block(&REFINERY_HEATER), Some("refinery_heater_port"))
+        .attach(&HELD)
+        .attach_with(&ENERGY, burner);
     formable(
         r.block(&REFINERY_CONDENSER),
         Some("refinery_condenser_port"),
     )
-    .entity(|entity| entity.attach(&HELD));
+    .attach(&HELD);
     formable(r.block(&REFINERY_TAP), Some("refinery_tap_port"))
         .on_use(use_tap)
-        .entity(|entity| entity.attach(&HELD));
+        .attach(&HELD);
 }
 
 /// What every part shares: as hard as iron, mined with a pickaxe.

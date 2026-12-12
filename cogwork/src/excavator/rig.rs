@@ -5,7 +5,7 @@
 //! `assets/models/<piece>.geo.json`, and the bit turns by
 //! `assets/animations/drill_bit.animation.json`. Each kind dresses them in its own textures.
 
-use weft_sdk::{Component, EntityKind, Registry, Vec3, World, component_flags, value};
+use weft_sdk::{Component, EntityKind, Holder, Registry, Vec3, World, component_flags, value};
 
 use super::bit::BITS;
 use super::kind::{Drill, KINDS};
@@ -135,7 +135,7 @@ impl RigLook {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &RIG)
+        .component(Holder::block_id(owner), &RIG)
         .is_some_and(|rig| rig.holds(id))
 }
 
@@ -218,7 +218,7 @@ pub fn update(
     rig_look: &'static RigLook,
     drill: Option<Drill>,
 ) {
-    let Some(mut rig) = world.component(owner, &RIG) else {
+    let Some(mut rig) = world.component(Holder::block_id(owner), &RIG) else {
         return;
     };
     let bit = match drill.and_then(|drill| drill.bit) {
@@ -242,7 +242,7 @@ pub fn update(
             *id = 0;
         }
     }
-    world.set_component(owner, &RIG, rig);
+    world.set_component(Holder::block_id(owner), &RIG, rig);
 }
 
 #[cfg(test)]

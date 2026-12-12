@@ -217,11 +217,11 @@ pub fn start(set: &Set) {
     );
 
     let world = set.world();
-    if let Some(brew) = world.component_mut(world.block_entity(set.at(ACID_TANK_AT)), &BREW) {
+    if let Some(brew) = world.component_mut(world.block_instance(set.at(ACID_TANK_AT)), &BREW) {
         brew.water = 2_000;
         brew.acid = 0;
     }
-    if let Some(leach) = world.component_mut(world.block_entity(set.at(LEACH_VAT_AT)), &LEACH) {
+    if let Some(leach) = world.component_mut(world.block_instance(set.at(LEACH_VAT_AT)), &LEACH) {
         leach.acid = 1_200;
     }
     stock_rubble(set, LEACH_VAT_AT, "input", "iron", Grade::Rich, 3);

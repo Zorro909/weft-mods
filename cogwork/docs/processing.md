@@ -15,7 +15,7 @@ hand machines need no power, and the millstone never takes a tube. The [washer](
 
 Broken stone. A block that falls like gravel, and fills holes for the [leveler](leveler.md)
 like any other block. A quarry brings up Rubble for every block that drops stone or cobblestone
-(anything tagged `stone` or `cobblestone`, any mod's). Dirt, gravel and sand come up as they
+(anything tagged `rock`, `stone` or `cobblestone`, any mod's). Dirt, gravel and sand come up as they
 drop.
 
 Sifting one Rubble, on a sieve or a shaker screen, rolls each of these on its own, so it may
@@ -81,7 +81,7 @@ them in any order without losing a grade; in the order above, each raises one st
 
 ```
  s        s = #stick
-SSS       S = #smooth_stone
+SSS       S = #smooth_rock
 PPP       P = #planks
 ```
 
@@ -155,7 +155,7 @@ Its screen shows the energy bar, the [energy readout](power.md#energy-readouts),
 ```
 LcL       L = #logs, c = #cogs/stone
 iMi       i = #ingots/iron, M = millstone
-SSS       S = #smooth_stone
+SSS       S = #smooth_rock
 ```
 
 The millstone, driven: a granite runner on a bed stone in a low wooden vat, under an open timber
@@ -260,7 +260,7 @@ way, and slows a swimmer more than water does. A clarifier settles it back into 
 
 ```
 ici       i = #ingots/iron, c = #cogs/iron
-S S       S = #smooth_stone
+S S       S = #smooth_rock
 SSS
 ```
 

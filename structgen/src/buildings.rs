@@ -2,13 +2,13 @@
 //! `structgen:<name>` of by itself. For the settlements this registers each turned the other
 //! three ways, `structgen:<name>/right`, `/back` and `/left`, turned here (`turn.rs`), and,
 //! for a building with ground in its box, a copy of each way whose ground is the `paving`
-//! slot, cobblestone unless a palette says, `structgen:<name>/paved`, `/right/paved` and so
+//! slot, cobbled limestone unless a palette says, `structgen:<name>/paved`, `/right/paved` and so
 //! on, so a town paves round its houses.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use weft_sdk::*;
+use weft_sdk::{Registry, Template, error};
 use weftkit::Pos;
 
 use crate::structure_file::Structure;
@@ -18,7 +18,7 @@ use crate::turn::Turn;
 /// copies have there instead.
 const GROUND: &str = "@ground";
 const PAVING: &str = "paving";
-const PAVING_DEFAULT: &str = "base:cobblestone";
+const PAVING_DEFAULT: &str = "base:cobbled_limestone";
 
 include!(concat!(env!("OUT_DIR"), "/embedded.rs"));
 

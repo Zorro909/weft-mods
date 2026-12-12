@@ -13,9 +13,8 @@ mod work;
 pub use batch::COKE_TICKS;
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, ClientView, Component, Facings, Holder, Holds, Item, ItemStack, Menu, Particle,
-    Registry, S, Slots, Tag, Toward, Ui, Use, WithComponents, World, component_flags, tool_tier,
-    value,
+    Arg, Block, ClientView, Component, Facings, Holder, Item, ItemStack, Menu, Particle, Registry,
+    S, Slots, Tag, Toward, Ui, Use, WithComponents, World, component_flags, tool_tier, value,
 };
 
 use crate::brickwork::{Fault, Problem, Shape};
@@ -148,7 +147,7 @@ fn register_blocks(r: &mut Registry) {
     brick(r.block(&COKE_OVEN_DRAIN))
         .texture("coke_oven_drain")
         .on_use(use_drain)
-        .entity(|entity| entity.attach(&HELD));
+        .attach(&HELD);
     brick(r.block(&COKE_OVEN))
         .facing(Facings::HORIZONTAL, Toward::Player)
         .prop("working", ["false", "true"])
@@ -162,12 +161,9 @@ fn register_blocks(r: &mut Registry) {
             let state = state.texture("coke_oven_bricks").front(front);
             if lit { state.light(GLOW) } else { state }
         })
-        .entity(|entity| {
-            entity
-                .attach(&COKING)
-                .attach(&HELD)
-                .inventory(INPUT + OUTPUT)
-        })
+        .attach(&COKING)
+        .attach(&HELD)
+        .inventory(INPUT + OUTPUT)
         .opens(&COKE_OVEN_MENU);
 }
 

@@ -16,8 +16,8 @@ mod work;
 pub use smelt::SMELT_TICKS;
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, BlockBuilder, ClientView, Component, Facings, Holder, Holds, ItemStack, Menu,
-    Registry, S, Slots, Tag, Toward, Ui, World, component_flags, tool_tier, value,
+    Arg, Block, BlockBuilder, ClientView, Component, Facings, Holder, ItemStack, Menu, Registry, S,
+    Slots, Tag, Toward, Ui, World, component_flags, tool_tier, value,
 };
 
 use crate::brickwork::{Fault, Part, Problem, Shape};
@@ -113,7 +113,8 @@ pub fn register(r: &mut Registry) {
             let state = state.texture("fire_bricks").front(front);
             if lit { state.light(GLOW) } else { state }
         })
-        .entity(|entity| entity.attach(&BLAST).inventory(4))
+        .attach(&BLAST)
+        .inventory(4)
         .opens(&BLAST_MENU);
     r.menu(&BLAST_MENU)
         .group("input", Slots::single().accepts("#ingots/iron").holder())

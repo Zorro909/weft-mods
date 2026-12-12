@@ -17,7 +17,7 @@ mod work;
 
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, Facings, Holds, Menu, Registry, S, Slots, Toward, Ui, component_flags,
+    Arg, Block, Component, Facings, Menu, Registry, S, Slots, Toward, Ui, component_flags,
     tool_tier, value,
 };
 
@@ -94,13 +94,10 @@ pub fn register(r: &mut Registry) {
         .hardness(2.5)
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
-        .entity(|entity| {
-            entity
-                .attach(&SETTLE)
-                .attach(&HELD)
-                .attach(&crate::owned::LOOPING)
-                .inventory(OUTPUT)
-        })
+        .attach(&SETTLE)
+        .attach(&HELD)
+        .attach(&crate::owned::LOOPING)
+        .inventory(OUTPUT)
         .opens(&CLARIFIER_MENU)
         .tab(&crate::TAB);
     r.menu(&CLARIFIER_MENU)

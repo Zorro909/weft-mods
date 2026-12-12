@@ -4,7 +4,7 @@
 //! once the batch is done. One step a call: missed ticks make nothing, though the liquid they
 //! would have moved still moves.
 
-use weft_sdk::{Dir, Output, StackData, SystemBatch, Tag, World};
+use weft_sdk::{Dir, Holder, Output, StackData, SystemBatch, Tag, World};
 
 use super::brew::{Tanks, WATER_HELD};
 use super::{ACID_TANK, Brew, Status};
@@ -24,11 +24,11 @@ const SOUND_EVERY: u64 = 40;
 
 pub fn tick(batch: &mut SystemBatch<Brew>) {
     let world = batch.world();
-    for (id, brew, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, brew, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&ACID_TANK) {
             continue;
         }
@@ -72,7 +72,7 @@ fn let_out_acid(world: &World, pos: Pos, front: Dir, brew: &mut Brew, ticks: u32
 /// Works on the batch of the tank `id` once it has what that takes, and finishes it once it is
 /// paid for.
 fn work(world: &World, id: u64, brew: &mut Brew) -> Status {
-    let input = world.inventory(id).group("input");
+    let input = world.inventory(Holder::block_id(id)).group("input");
     let sulfur = (0..input.len()).find(|&slot| is_sulfur(input.get(slot).item));
     let tanks = Tanks {
         water: brew.water,

@@ -70,6 +70,11 @@ pub fn register(r: &mut Registry) {
         component_flags::SAVE | component_flags::SYNC_MENU,
     );
     r.system(&STEAM_ENGINE_STATE, tick::tick);
+    let store = Energy {
+        capacity: run::ENERGY_STORED,
+        max_out: OFFERS,
+        ..Energy::default()
+    };
     r.block(&STEAM_ENGINE)
         .grid_placement()
         .facing(Facings::HORIZONTAL, Toward::Player)
@@ -78,19 +83,11 @@ pub fn register(r: &mut Registry) {
         .hardness(3.5)
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
-        .entity(|entity| {
-            let store = Energy {
-                capacity: run::ENERGY_STORED,
-                max_out: OFFERS,
-                ..Energy::default()
-            };
-            entity
-                .attach(&STEAM_ENGINE_STATE)
-                .attach(&HELD)
-                .attach(&crate::machine::METER)
-                .attach(&crate::owned::LOOPING)
-                .attach_with(&ENERGY, store)
-        })
+        .attach(&STEAM_ENGINE_STATE)
+        .attach(&HELD)
+        .attach(&crate::machine::METER)
+        .attach(&crate::owned::LOOPING)
+        .attach_with(&ENERGY, store)
         .opens(&STEAM_ENGINE_MENU)
         .tab(&crate::TAB);
     r.menu(&STEAM_ENGINE_MENU).player_inventory().screen(screen);

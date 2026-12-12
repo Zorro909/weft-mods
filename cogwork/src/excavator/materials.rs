@@ -4,7 +4,7 @@
 //! blocks put up, never their place in the frame, so a block still standing neither costs nor
 //! saves anything. A kind with no cost builds with energy alone.
 
-use weft_sdk::{ItemStack, StackData, World};
+use weft_sdk::{Holder, ItemStack, StackData, World};
 
 use super::dig::Quarry;
 use super::kind::Cost;
@@ -30,7 +30,10 @@ pub fn take(world: &World, quarry: Quarry, simulate: bool) -> bool {
     if cost.is_empty() {
         return true;
     }
-    let Some(group) = world.inventory(quarry.id).find_group(GROUP) else {
+    let Some(group) = world
+        .inventory(Holder::block_id(quarry.id))
+        .find_group(GROUP)
+    else {
         return false;
     };
     let slots = crate::store::stacks(&group);

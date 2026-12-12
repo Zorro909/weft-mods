@@ -4,7 +4,7 @@
 //! `assets/animations/grinding_mill_runner.animation.json`, a whole turn a second, and the stone
 //! rumbles now and then.
 
-use weft_sdk::{EntityKind, Output, Registry, World};
+use weft_sdk::{EntityKind, Holder, Output, Registry, World};
 
 use super::{GRINDER, Grinder, Status};
 use crate::lib::Pos;
@@ -28,7 +28,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &GRINDER)
+        .component(Holder::block_id(owner), &GRINDER)
         .is_some_and(|grinder| grinder.runner == id)
 }
 

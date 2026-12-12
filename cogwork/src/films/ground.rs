@@ -6,13 +6,13 @@
 use showcase_api::Set;
 use weft_sdk::Block;
 
-use super::parts::{COBBLESTONE, GRASS};
+use super::parts::{COBBLED_LIMESTONE, GRASS};
 use crate::lib::{BlockState, Pos, TypedWorld};
 
 static DIRT: Block = Block::named("base:dirt");
 static COARSE_DIRT: Block = Block::named("base:coarse_dirt");
 static TALL_GRASS: Block = Block::named("base:tall_grass");
-static MOSSY_COBBLESTONE: Block = Block::named("base:mossy_cobblestone");
+static MOSSY_COBBLED_LIMESTONE: Block = Block::named("base:mossy_cobbled_limestone");
 
 /// Heights, from the site, between which the ground is looked for.
 const LOWEST: i32 = -24;
@@ -279,9 +279,9 @@ fn wall(set: &Set, x: i32, z: i32, from: i32, to: i32) {
     for y in from..=to {
         let mossy = (x * 7 + y * 13 + z * 31).rem_euclid(MOSSY_ONE_IN) == 0;
         let stone = if mossy {
-            &MOSSY_COBBLESTONE
+            &MOSSY_COBBLED_LIMESTONE
         } else {
-            &COBBLESTONE
+            &COBBLED_LIMESTONE
         };
         set.place(Pos::new(x, y, z), BlockState::of(stone));
     }

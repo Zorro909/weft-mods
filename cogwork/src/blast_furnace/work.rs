@@ -3,7 +3,7 @@
 //! bellows blowing into its bottom layer give it draft for (`smelt`), then show it: the tap hole glowing, sparks out of its top and
 //! a roar while it smelts.
 
-use weft_sdk::{Output, StackData, SystemBatch, Vec3, World};
+use weft_sdk::{Holder, Output, StackData, SystemBatch, Vec3, World};
 
 use super::{BLAST_FURNACE, Blast, SHAPE, Status, part_at};
 use crate::brickwork::{self, Layout};
@@ -20,11 +20,11 @@ const TOP: f64 = 4.0;
 
 pub fn tick(batch: &mut SystemBatch<Blast>) {
     let world = batch.world();
-    for (id, blast, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, blast, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&BLAST_FURNACE) {
             continue;
         }
@@ -54,7 +54,7 @@ fn take_draft(world: &World, layout: &Layout, wanted: u32) -> u32 {
 
 /// Smelts the iron and coke of the blast furnace `id`, built as `layout`, for up to `ticks`.
 fn smelt(world: &World, id: u64, blast: &mut Blast, ticks: u32, layout: &Layout) -> Status {
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let (input, fuel) = (inventory.group("input"), inventory.group("fuel"));
     let charges = input.get(0).count.min(fuel.get(0).count);
     let draft = |wanted| take_draft(world, layout, wanted);

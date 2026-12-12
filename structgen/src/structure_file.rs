@@ -2,7 +2,7 @@
 //! "Files"): what `/structure save` writes, what the engine makes a template of, what
 //! `examples/buildings` draws the buildings into and what this mod reads them back from.
 //!
-//! Only blocks and slot defaults are read here. A file's entities, block entities, loot and
+//! Only blocks and slot defaults are read here. A file's entities, saved block data, loot and
 //! joints stay the engine's: it places them with the template as saved, but not with the
 //! turned copies this mod makes (`buildings.rs`).
 
@@ -169,13 +169,13 @@ mod tests {
 
     #[test]
     fn a_cell_left_out_keeps_what_is_there() {
-        let file = r#"{"palette": ["base:stone"], "blocks": [[1, 0, 0, 0]]}"#;
+        let file = r#"{"palette": ["base:limestone"], "blocks": [[1, 0, 0, 0]]}"#;
         let structure = Structure::from_json(file).expect("a file");
         assert_eq!(structure.size(), [2, 1, 1], "as big as its furthest block");
         let blocks: Vec<_> = structure.blocks().collect();
         assert_eq!(
             blocks,
-            [([1, 0, 0], "base:stone")],
+            [([1, 0, 0], "base:limestone")],
             "the left-out cell is not placed"
         );
     }
@@ -188,7 +188,7 @@ mod tests {
             "an index past the palette"
         );
         assert!(Structure::from_json("PNG").is_err(), "not JSON at all");
-        let far = r#"{"palette": ["base:stone"], "blocks": [[4000, 4000, 4000, 0]]}"#;
+        let far = r#"{"palette": ["base:limestone"], "blocks": [[4000, 4000, 4000, 0]]}"#;
         assert!(Structure::from_json(far).is_err(), "a box too big to hold");
         let wrong = Structure::from_names([2, 2, 2], ["core:air"], &[]);
         assert_eq!(wrong, None, "too few names");

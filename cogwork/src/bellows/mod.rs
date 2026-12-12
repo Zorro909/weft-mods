@@ -4,7 +4,7 @@
 //! keeps it fed (`driven`). They are separate machines: neither does the other's job.
 //!
 //! The speed-up is a step on base's `SMELT_TIME` chain. Base's furnace asks the chain with its
-//! own entity in the query, so the step finds the furnace's block and looks for a bellows
+//! position in the query, so the step looks for a bellows
 //! beside it pointing at it. Any mod's furnace that asks the chain the same way is blown too.
 //!
 //! The shapes are the Blockbench models `assets/models/block/<bellows>.json`; the bag and the
@@ -15,8 +15,8 @@ mod hand;
 
 pub use driven::BLAST_DRAW;
 use weft_sdk::{
-    Block, BlockBuilder, Facings, Modify, Output, Particle, Registry, Toward, Vec3, World, phase,
-    tool_tier,
+    Block, BlockBuilder, Facings, Holder, Modify, Output, Particle, Registry, Toward, Vec3, World,
+    phase, tool_tier,
 };
 
 use crate::lib::{Pos, TypedWorld};
@@ -60,10 +60,7 @@ fn block<'a>(builder: BlockBuilder<'a>, name: &'static str) -> BlockBuilder<'a> 
 /// The `SMELT_TIME` step: a furnace a bellows blows into cooks in half the time.
 fn speed_up(step: &mut Modify) {
     let world = step.world();
-    let Some(furnace) = world.entity(step.query().entity) else {
-        return;
-    };
-    if blows_into(&world, Pos::from(furnace.block_pos())) {
+    if blows_into(&world, Pos::from(step.query().pos)) {
         step.value /= SPEED_UP;
     }
 }
@@ -103,7 +100,7 @@ enum Kind {
     Driven,
 }
 
-/// The bellows beside `target` whose nozzles point at it, with their block entities.
+/// The bellows beside `target` whose nozzles point at it, with their block instance IDs.
 fn pointing_at(world: &World, target: Pos) -> impl Iterator<Item = (Kind, u64)> + '_ {
     Facings::HORIZONTAL.dirs().filter_map(move |side| {
         let at = target.toward(side);
@@ -116,7 +113,7 @@ fn pointing_at(world: &World, target: Pos) -> impl Iterator<Item = (Kind, u64)> 
             return None;
         };
         let points_back = crate::machine::front_of(block_state) == side.opposite();
-        points_back.then(|| (kind, world.block_entity(at)))
+        points_back.then(|| (kind, world.block_instance(at)))
     })
 }
 
@@ -127,10 +124,10 @@ fn target(world: &World, pos: Pos) -> Pos {
 
 /// Whether the block at `target` is a furnace, or anything else that smelts as base's does.
 fn smelts(world: &World, target: Pos) -> bool {
-    let id = world.block_entity(target);
+    let id = world.block_instance(target);
     id != 0
         && world
-            .component(id, &base_api::components::SMELTING_STATE)
+            .component(Holder::block_id(id), &base_api::components::SMELTING_STATE)
             .is_some()
 }
 

@@ -4,7 +4,7 @@
 //! `assets/animations/washer_paddle.animation.json`, a blade on at a time, and the water
 //! sloshes now and then.
 
-use weft_sdk::{Dir, EntityKind, Output, Registry, World};
+use weft_sdk::{Dir, EntityKind, Holder, Output, Registry, World};
 
 use super::{Status, WASH, Wash};
 use crate::lib::Pos;
@@ -28,7 +28,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &WASH)
+        .component(Holder::block_id(owner), &WASH)
         .is_some_and(|wash| wash.paddle == id)
 }
 

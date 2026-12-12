@@ -5,7 +5,7 @@
 //! creosote the cell, only once the float is done and its Rich Ore Rubble is in the output; Ore
 //! Rubble of another grade goes on to the output as it is.
 
-use weft_sdk::{Dir, StackData, SystemBatch, World};
+use weft_sdk::{Dir, Holder, StackData, SystemBatch, World};
 
 use super::cell::{Tanks, floated};
 use super::{FLOTATION_CELL, Float, Status, rotor};
@@ -24,11 +24,11 @@ const MUDDY_OUT: u32 = 100;
 
 pub fn tick(batch: &mut SystemBatch<Float>) {
     let world = batch.world();
-    for (id, float, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, float, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&FLOTATION_CELL) {
             continue;
         }
@@ -71,7 +71,7 @@ fn let_out_muddy(world: &World, pos: Pos, back: Dir, float: &mut Float, ticks: u
 /// Floats the first Ore Rubble in the input of the cell `id` once it has all that takes and has
 /// paid for it, or passes it on when its grade is not floated.
 fn work(world: &World, id: u64, float: &mut Float) -> Status {
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let input = inventory.group("input");
     let Some((slot, ore, grade)) = waiting(&input) else {
         return Status::Idle;
@@ -112,7 +112,9 @@ fn work(world: &World, id: u64, float: &mut Float) -> Status {
 
 /// Millibuckets of water the cell `id` holds.
 fn water(world: &World, id: u64) -> u32 {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     if crate::liquid::is_water(held.liquid) {
         held.amount
     } else {

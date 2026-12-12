@@ -3,7 +3,7 @@
 //! vessel, the catalyst wears and the pellets go into the output together, once the batch is
 //! done. One step a call: missed ticks make nothing.
 
-use weft_sdk::{Output, StackData, SystemBatch, Vec3, World};
+use weft_sdk::{Holder, Output, StackData, SystemBatch, Vec3, World};
 
 use super::{POLYMERIZER, Polymerizing, Status};
 use crate::lib::{Pos, TypedWorld};
@@ -26,11 +26,11 @@ const VENT_UP: f64 = 1.05;
 
 pub fn tick(batch: &mut SystemBatch<Polymerizing>) {
     let world = batch.world();
-    for (id, state, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, state, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&POLYMERIZER) {
             continue;
         }
@@ -62,7 +62,7 @@ fn lacks(gas: u32, catalyst: bool, room: bool) -> Option<Status> {
 /// Works on the batch of the polymerizer `id` once it has what that takes, and finishes it once
 /// it is paid for.
 fn work(world: &World, id: u64, state: &mut Polymerizing) -> Status {
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let catalysts = inventory.group("catalyst");
     let catalyst = (0..catalysts.len()).find(|&slot| catalysts.get(slot).item == CATALYST.id());
     let pellets = PLASTIC_PELLET.stack(PELLETS_A_BATCH);
@@ -88,7 +88,9 @@ fn work(world: &World, id: u64, state: &mut Polymerizing) -> Status {
 
 /// Millibuckets of gas the polymerizer `id` holds.
 fn gas(world: &World, id: u64) -> u32 {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     if held.liquid == Product::Gas.key() {
         held.amount
     } else {

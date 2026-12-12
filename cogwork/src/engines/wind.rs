@@ -2,7 +2,7 @@
 //! into its spring, which then runs down into the engine's store a little every tick. A redstone
 //! signal holds it still, a brake; nothing else stops it but an empty spring or a full store.
 
-use weft_sdk::{Arg, Output, World};
+use weft_sdk::{Arg, Holder, Output, World};
 
 use super::{ENGINE, Kind, piston};
 use crate::lib::Pos;
@@ -23,8 +23,8 @@ pub fn wind(world: &World, player: u64, pos: Pos) -> bool {
     {
         return false;
     }
-    let id = world.block_entity(pos);
-    let Some(mut engine) = world.component(id, &ENGINE) else {
+    let owner = Holder::block_id(world.block_instance(pos));
+    let Some(mut engine) = world.component(owner, &ENGINE) else {
         return false;
     };
     if engine.kind() != Kind::Spring {
@@ -35,11 +35,11 @@ pub fn wind(world: &World, player: u64, pos: Pos) -> bool {
         return true;
     };
     engine.wound = wound;
-    piston::wind(world, engine.piston);
+    piston::wind(world, owner);
     world.play_sound(&crate::sounds::WIND, pos.center(), 1.0);
     let args = [Arg::Int(i64::from(wound)), Arg::Int(i64::from(FULL))];
     world.hint("cogwork.engine.wound", &args).to(player);
-    world.set_component(id, &ENGINE, engine);
+    world.set_component(owner, &ENGINE, engine);
     true
 }
 

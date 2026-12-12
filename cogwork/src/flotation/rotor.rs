@@ -4,7 +4,7 @@
 //! `assets/animations/flotation_rotor.animation.json`, a quarter turn at a time, and the froth
 //! bubbles now and then.
 
-use weft_sdk::{Output, Registry, World};
+use weft_sdk::{Holder, Output, Registry, World};
 
 use super::{FLOAT, Float, Status};
 use crate::lib::Pos;
@@ -28,7 +28,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &FLOAT)
+        .component(Holder::block_id(owner), &FLOAT)
         .is_some_and(|float| float.rotor == id)
 }
 

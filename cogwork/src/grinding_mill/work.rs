@@ -2,7 +2,7 @@
 //! for what it gives, put energy into the first Ore Rubble of its input until that is paid for
 //! and ground, the runner turning meanwhile. Water and sand are taken only by a finished grind.
 
-use weft_sdk::{ItemStack, SlotGroup, StackData, SystemBatch, World};
+use weft_sdk::{Holder, ItemStack, SlotGroup, StackData, SystemBatch, World};
 
 use super::supply::Supplies;
 use super::{GRINDING_MILL, Grinder, Status, runner};
@@ -19,11 +19,11 @@ const GRIND_COST: i64 = 800;
 
 pub fn tick(batch: &mut SystemBatch<Grinder>) {
     let world = batch.world();
-    for (id, grinder, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, grinder, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&GRINDING_MILL) {
             continue;
         }
@@ -48,7 +48,7 @@ fn waiting(input: &SlotGroup) -> Option<(u32, u32, Grade)> {
 /// Grinds the first Ore Rubble in the input of the grinding mill `id` once it has what that
 /// takes and has paid for it.
 fn grind(world: &World, id: u64, grinder: &mut Grinder) -> Status {
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let input = inventory.group("input");
     let Some((slot, raw_ore, grade)) = waiting(&input) else {
         return Status::Idle;
@@ -89,7 +89,9 @@ fn use_water(world: &World, id: u64) {
 
 /// Millibuckets of water the grinding mill `id` holds.
 fn water(world: &World, id: u64) -> u32 {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     if crate::liquid::is_water(held.liquid) {
         held.amount
     } else {

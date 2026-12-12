@@ -14,8 +14,8 @@ mod work;
 
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, Dir, EntityKind, Facings, Holder, Holds, ItemStack, Menu, Registry, S,
-    Slots, StackData, Toward, Ui, World, component_flags, tool_tier, value,
+    Arg, Block, Component, Dir, EntityKind, Facings, Holder, ItemStack, Menu, Registry, S, Slots,
+    StackData, Toward, Ui, World, component_flags, tool_tier, value,
 };
 
 use crate::excavator::bit;
@@ -86,7 +86,8 @@ pub fn register(r: &mut Registry) {
         .hardness(3.0)
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
-        .entity(|entity| entity.attach(&MAGAZINE).inventory(BITS + OUTPUT))
+        .attach(&MAGAZINE)
+        .inventory(BITS + OUTPUT)
         .opens(&BIT_MAGAZINE_MENU)
         .tab(&crate::TAB);
     r.menu(&BIT_MAGAZINE_MENU)

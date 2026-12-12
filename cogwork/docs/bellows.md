@@ -71,6 +71,6 @@ c c
 ## Other mods' furnaces
 
 The speed-up is a step on base's `base:smelt_time` chain: a furnace asks the chain how long an
-item takes, with its own block entity in the query, and the step halves the time while a
+item takes, with its position in the query, and the step halves the time while a
 bellows points at that block and blows. So any mod's furnace that asks the chain the way base's
 furnace does is blown too.

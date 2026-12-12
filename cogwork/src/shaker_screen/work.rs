@@ -3,7 +3,7 @@
 //! meanwhile. What a paid-for load turns up is rolled once and kept in `Shaker::sifted` until it
 //! all fits in the output, so a full output never rolls it away.
 
-use weft_sdk::{StackData, SystemBatch, World};
+use weft_sdk::{Holder, StackData, SystemBatch, World};
 
 use super::{SHAKER_SCREEN, Shaker, Status, tray};
 use crate::lib::{Pos, TypedWorld};
@@ -22,11 +22,11 @@ const SLAG_ROLLED: u32 = 1 << 30;
 
 pub fn tick(batch: &mut SystemBatch<Shaker>) {
     let world = batch.world();
-    for (id, shaker, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, shaker, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&SHAKER_SCREEN) {
             continue;
         }
@@ -42,7 +42,7 @@ pub fn tick(batch: &mut SystemBatch<Shaker>) {
 /// Puts this tick's energy into the first load in the input of the shaker screen `id`, and
 /// sifts it into the output once it is paid for and what it gives has room there.
 fn sift(world: &World, id: u64, shaker: &mut Shaker) -> Status {
-    let input = world.inventory(id).group("input");
+    let input = world.inventory(Holder::block_id(id)).group("input");
     let piles = (0..input.len()).map(|slot| Pile::of(input.get(slot).item));
     let Some((slot, pile)) = shaker.next_load(piles) else {
         return Status::Idle;
@@ -53,7 +53,7 @@ fn sift(world: &World, id: u64, shaker: &mut Shaker) -> Status {
     }
     let finds = shaker.finds(pile, || sifting::roll(world, pile));
     if !crate::store::insert_all(
-        world.inventory(id).group("output"),
+        world.inventory(Holder::block_id(id)).group("output"),
         &finds.stacks(pile.table()),
     ) {
         // Paid for and rolled already: both wait until there is room.

@@ -3,7 +3,7 @@
 //! needs (`burn`), then show it: the door glowing and a hiss from the boiler while it boils.
 
 use base_api::components::FUEL;
-use weft_sdk::{Dir, ItemStack, Output, REMAINDER, StackData, SystemBatch, World};
+use weft_sdk::{Dir, Holder, ItemStack, Output, REMAINDER, StackData, SystemBatch, World};
 
 use super::boiler::BOIL;
 use super::burn::Kettle;
@@ -22,18 +22,18 @@ const HISS_EVERY: u64 = 80;
 
 pub fn tick(batch: &mut SystemBatch<Fire>) {
     let world = batch.world();
-    for (id, fire, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, fire, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&FIREBOX) {
             continue;
         }
         crate::store::eject_toward(&world, pos, &[crate::machine::front(&world, pos)]);
         let above = pos.toward(Dir::Up);
         let boiled = if world.block_typed(above).is(&BOILER) {
-            let boiler = world.block_entity(above);
+            let boiler = world.block_instance(above);
             vent(&world, boiler, above, ticks);
             boil(&world, id, boiler, fire, ticks)
         } else {
@@ -51,13 +51,18 @@ fn lava() -> LiquidKey {
 
 /// Boils the boiler `boiler` on the firebox `id` for `ticks`; whether it boiled at all.
 fn boil(world: &World, id: u64, boiler: u64, fire: &mut Fire, ticks: u32) -> bool {
-    let held = world.component(boiler, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(boiler), &HELD)
+        .unwrap_or_default();
     let water = if crate::liquid::is_water(held.liquid) {
         held.amount
     } else {
         0
     };
-    let steam = world.component(boiler, &BOIL).unwrap_or_default().steam;
+    let steam = world
+        .component(Holder::block_id(boiler), &BOIL)
+        .unwrap_or_default()
+        .steam;
     let mut kettle = Kettle { water, steam };
     let (boiled, lack) = fire.boil(ticks, &mut kettle, || light(world, id));
     fire.set_status(match lack {
@@ -90,7 +95,7 @@ fn light(world: &World, id: u64) -> Result<u32, Status> {
 /// Burns one item of the fuel slot of the firebox `id`, putting what it leaves (a lava bucket's
 /// bucket) in the output, and only when that has room.
 fn light_item(world: &World, id: u64) -> Result<u32, Status> {
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let slot = inventory.group("fuel");
     let stack = slot.get(0);
     let Some(ticks) = FUEL.on_item(stack.item).filter(|_| !stack.is_empty()) else {

@@ -38,7 +38,8 @@ pub fn register(r: &mut Registry) {
         .hardness(3.0)
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
-        .entity(|entity| entity.attach(&BOIL).attach(&HELD))
+        .attach(&BOIL)
+        .attach(&HELD)
         .opens(&BOILER_MENU)
         .tab(&crate::TAB);
     r.menu(&BOILER_MENU).player_inventory().screen(screen);

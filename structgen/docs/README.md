@@ -26,10 +26,10 @@ What is planned for the buildings and settlements is in the [roadmap](../ROADMAP
   a kind never meet. Another mod's structure has priority 1 unless it says otherwise, as a
   hamlet has, so the two can still stand in each other.
 - **What a turned copy leaves behind.** The turned and paved copies (`src/buildings.rs`) take a
-  file's blocks and slots only: not its entities, block entities, loot or joints. A building
+  file's blocks and slots only: not its entities, saved block data, loot or joints. A building
   saved with chests full or mobs inside keeps them only unturned and unpaved. The SDK's template
   builder has `.entity`, `.loot` and `.joint`, so the copies could carry those three, but it has
-  nothing for block entity data.
+  nothing for saved block data.
 - **Files added after building.** `build.rs` compiles the files of `assets/structures/` in, and
   only those get turned copies and a place in the settlements. A file dropped into the
   installed mod's folder is a template of the engine's, but nothing more.
@@ -59,7 +59,7 @@ workaround go.
    `Weft/crates/engine/src/template.rs`, `write_piece` in `Weft/crates/engine/src/features.rs`).
    So a town can't pave round its houses with a palette: structgen registers a paved copy of
    each building with ground in its box, `structgen:<name>/paved` and `.../right/paved` and so
-   on, whose `@ground` cells are slot `paving`, cobblestone (`src/buildings.rs`). Would go with:
+   on, whose `@ground` cells are slot `paving`, cobbled limestone (`src/buildings.rs`). Would go with:
    a palette that fills `ground` filling `@ground` cells too.
 3. **One palette per piece.** A piece of a plan takes one palette, and a palette can't build on
    another, so structgen registers one palette for every mix of a roof, a frame and an infill

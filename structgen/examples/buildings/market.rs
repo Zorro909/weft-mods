@@ -113,7 +113,7 @@ fn stall_frame(d: &mut Draft, far: [usize; 2], posts: &[usize]) {
     }
     for x in 0..=fx {
         let stripe = if x % 2 == 0 {
-            "base:wool".to_string()
+            "base:white_wool".to_string()
         } else {
             slab("roof/slab", "top")
         };

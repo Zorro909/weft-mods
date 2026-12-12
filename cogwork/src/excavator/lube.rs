@@ -4,6 +4,7 @@
 //! takes lubricant alone (`liquid::Kind::Lubed`); a Gantry Excavator, which digs with no bit,
 //! saves only energy.
 
+use weft_sdk::Holder;
 use weft_sdk::World;
 
 use crate::liquid::HELD;
@@ -16,7 +17,9 @@ const A_BLOCK: u32 = 1;
 
 /// Whether the quarry `id` holds lubricant for a block.
 pub fn has(world: &World, id: u64) -> bool {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     held.liquid == Product::Lubricant.key() && held.amount >= A_BLOCK
 }
 

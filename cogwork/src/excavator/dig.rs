@@ -20,11 +20,11 @@ const FLOOR_WAIT: u32 = 200;
 
 pub fn tick(batch: &mut SystemBatch<Dig>) {
     let world = batch.world();
-    for (id, dig, _ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, dig, _ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         let Some(kind) = Kind::of(world.block_typed(pos)) else {
             continue;
         };
@@ -55,7 +55,7 @@ fn usable_bit(world: &World, pos: Pos, id: u64) -> Option<&'static Bit> {
     bit::of(fitted)
 }
 
-/// The quarry a tick works on: its block entity, where it stands, its kind, and whether it
+/// The quarry a tick works on: its block instance, where it stands, its kind, and whether it
 /// holds lubricant for a block (`lube`).
 #[derive(Clone, Copy)]
 pub struct Quarry {

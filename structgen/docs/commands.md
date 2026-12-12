@@ -23,7 +23,7 @@ along z: a settlement that found no room at its start stands at a spot near it.
 load the copy structgen turned, `structgen:hof/right`, `/back` or `/left`, rather than giving a
 `transform`: the engine leaves logs and ladders unturned (see
 [Missing in the engine](README.md#missing-in-the-engine)). A building with ground round it has
-paved copies too, `structgen:hof/paved` and `structgen:hof/right/paved`, paved in cobblestone.
+paved copies too, `structgen:hof/paved` and `structgen:hof/right/paved`, paved in cobbled limestone.
 `load` takes no palette, so every other slot shows its default: spruce roofs, oak frames, birch
 panels.
 

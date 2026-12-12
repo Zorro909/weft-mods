@@ -22,8 +22,8 @@ pub use parts::{
 use products::Product;
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, ClientView, Component, Facings, Holds, Menu, Particle, Registry, S, Slots, Toward,
-    Ui, component_flags, value,
+    Arg, Block, ClientView, Component, Facings, Menu, Particle, Registry, S, Slots, Toward, Ui,
+    component_flags, value,
 };
 
 use crate::liquid::HELD;
@@ -154,13 +154,10 @@ pub fn register(r: &mut Registry) {
             state.texture("refinery_casing").front(front)
         })
         .on_break(|world, change| work::broken(world, change.pos.into(), change.state.into()))
-        .entity(|entity| {
-            entity
-                .attach(&REFINING)
-                .attach(&HELD)
-                .attach(&crate::machine::METER)
-                .inventory(OUTPUT)
-        })
+        .attach(&REFINING)
+        .attach(&HELD)
+        .attach(&crate::machine::METER)
+        .inventory(OUTPUT)
         .opens(&REFINERY_MENU);
     r.menu(&REFINERY_MENU)
         .group("output", Slots::row(OUTPUT).output().holder())

@@ -191,7 +191,7 @@ fn bell_gable(d: &mut Draft, [x, z]: [usize; 2], y: usize) {
 
 /// An altar of stone from `x[0]` to `x[1]` at `z`, a candle at each end.
 pub fn altar(d: &mut Draft, x: [usize; 2], z: usize) {
-    d.fill([x[0], 1, z], [x[1], 1, z], "base:stone_bricks");
+    d.fill([x[0], 1, z], [x[1], 1, z], "base:limestone_bricks");
     for end in x {
         d.set([end, 2, z], "@light[facing=up]");
     }

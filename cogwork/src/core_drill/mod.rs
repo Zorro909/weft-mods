@@ -16,7 +16,7 @@ mod survey;
 pub use count::{OreKind, ore_kind};
 use survey::{BANDS, KINDS, TURNS};
 use weft_sdk::{
-    Arg, Block, Component, Facings, Output, Registry, Toward, Use, World, component_flags,
+    Arg, Block, Component, Facings, Holder, Output, Registry, Toward, Use, World, component_flags,
     item_name, tool_tier, value,
 };
 
@@ -80,7 +80,7 @@ pub fn register(r: &mut Registry) {
         .sound_group("base:block.stone")
         .on_use(use_drill)
         .on_break(crate::loading::let_go)
-        .entity(|entity| entity.attach(&CORE))
+        .attach(&CORE)
         .tab(&crate::TAB);
     rod::register(r);
 }
@@ -90,10 +90,13 @@ pub fn register(r: &mut Registry) {
 fn use_drill(click: &mut Use) -> bool {
     let world = click.world();
     let pos = Pos::from(click.pos());
-    let id = world.block_entity(pos);
+    let id = world.block_instance(pos);
     let player = click.player();
     let held = world.inventory(player).get(world.selected_slot(player));
-    let Some(mut core) = world.component(id, &CORE).filter(|_| held.is_empty()) else {
+    let Some(mut core) = world
+        .component(Holder::block_id(id), &CORE)
+        .filter(|_| held.is_empty())
+    else {
         return false;
     };
     if core.is_done() {

@@ -15,8 +15,8 @@ mod work;
 pub use boiler::{BOILER, WATER_CAPACITY};
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, Facings, Holder, Holds, ItemStack, Menu, Registry, S, Slots, Toward, Ui,
-    World, abi, component_flags, ratio, tool_tier, value,
+    Arg, Block, Component, Facings, Holder, ItemStack, Menu, Registry, S, Slots, Toward, Ui, World,
+    abi, component_flags, ratio, tool_tier, value,
 };
 
 use crate::liquid::HELD;
@@ -95,7 +95,9 @@ pub fn register(r: &mut Registry) {
         .hardness(2.5)
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
-        .entity(|entity| entity.attach(&FIRE).attach(&HELD).inventory(FUEL + OUTPUT))
+        .attach(&FIRE)
+        .attach(&HELD)
+        .inventory(FUEL + OUTPUT)
         .opens(&FIREBOX_MENU)
         .tab(&crate::TAB);
     r.menu(&FIREBOX_MENU)

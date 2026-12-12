@@ -15,7 +15,7 @@ and its gas becomes plastic in a polymerizer, pressed into the parts of the last
 and water become sulfuric acid, which leaches Ore Rubble to its purest grade, and a seismic
 thumper surveys the ore below a whole area and the oil fields round it.
 
-Cogwork needs the base game (`base`) and is built on the SDK and `base_api` only, so it works
+Cogwork for Weft v26.12.1 needs the base game (`base`) and is built on the SDK and `base_api` only, so it works
 with other mods' chests, machines, cables and materials without knowing about them.
 
 Cogwork's machines, engines, tubes, shafts, tanks, pump, loaders, oil engine parts and survey
@@ -240,7 +240,7 @@ Each area of the mod is a module of `src/` with a `register` that `lib.rs` calls
 | `seismic_thumper/` | The seismic thumper: its area and tally (`survey.rs`), its tick (`work.rs`), listening for oil fields (`oil.rs`), its weight (`weight.rs`) and its screen (`screen.rs`) |
 | `acid.rs`, `acid_tank/`, `leaching_vat/` | Sulfuric acid; the acid tank, its batches (`brew.rs`) and its tick (`work.rs`); the leaching vat and its tick (`work.rs`) |
 | `chance.rs` | Fractions of an item as chances of one more |
-| `markers.rs`, `ghost.rs`, `owned.rs` | Survey markers, ghost cells on screens, entities a block entity moves |
+| `markers.rs`, `ghost.rs`, `owned.rs` | Survey markers, ghost cells on screens, entities a block moves |
 | `loading/` | Keeping cubes of the world loaded: the cuboid loaders and their screen, what excavators and levelers keep while they work, the tickets behind both, the cuboid lens |
 | `cogs.rs`, `shaft.rs` | Cogs and the wrench, the torque shaft and the wooden axle |
 | `sounds.rs` | The sound events, whose files are under `assets/sounds/` |
@@ -253,12 +253,13 @@ Unit tests sit at the end of the files whose logic they check; `tools/check-mods
 run from the repository root, runs them.
 
 Shapes are [Blockbench](https://www.blockbench.net) models under `assets/models/`. What moves
-(the quarries' rigs, carriages, beams and drill bits, the engines' pistons, the water wheel, the
+(the quarries' rigs, carriages, beams and drill bits, the water wheel, the
 timber liquid tube's wheel, the runners, trays, paddles, rotors and rakes of the processing
 machines, the bellows' bags, the steam engine's and oil engine's rigs, the trip hammer's hammer,
 the molding press's ram, the Bit Magazine's drum, the core drill's rod and the seismic thumper's
 weight) is a "Bedrock Entity" model, `<name>.geo.json`, moved by the clips in
-`assets/animations/`. A block that isn't a plain cube is a "Java Block/Item" model in `block/`,
+`assets/animations/`. Spring and ember pistons use the same format as animated block parts, with models,
+textures and clips under `block/`. A block that isn't a plain cube is a "Java Block/Item" model in `block/`,
 some with a second one for what they hold: the sieve with Rubble on it, the washer and the
 clarifier with water, the flotation cell with froth, the forge anvil and trip hammer with a
 bloom, the leaching vat with acid. `item/` has the machines whose

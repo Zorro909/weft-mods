@@ -11,6 +11,7 @@ use crate::chance;
 use crate::lib::BlockState;
 
 static RUBBLE: Item = Item::named("rubble");
+static ROCK: Tag = Tag::named("rock");
 static STONE: Tag = Tag::named("stone");
 static COBBLESTONE: Tag = Tag::named("cobblestone");
 
@@ -52,7 +53,7 @@ fn more(stack: ItemStack, multiplier: f64, roll: f64) -> ItemStack {
 fn as_rubble(stack: ItemStack) -> ItemStack {
     let block = item_block(stack.item);
     let tagged = |tag: &Tag| tag.on_item(stack.item) || block.is_some_and(|b| tag.on_block(b));
-    if tagged(&STONE) || tagged(&COBBLESTONE) {
+    if tagged(&ROCK) || tagged(&COBBLESTONE) || tagged(&STONE) {
         RUBBLE.stack(stack.count)
     } else {
         stack

@@ -142,7 +142,7 @@ pub fn bore(set: &Set) {
         fuel(set, at);
     }
     let world = set.world();
-    let id = world.block_entity(set.at(PUMP_AT));
+    let id = world.block_instance(set.at(PUMP_AT));
     if let Some(energy) = world.component_mut(id, &ENERGY) {
         energy.stored = 8_000;
     }

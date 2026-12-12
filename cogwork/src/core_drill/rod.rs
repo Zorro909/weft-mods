@@ -4,7 +4,7 @@
 //! `assets/animations/core_drill_rod.animation.json`, a whole turn of the crank and the rod, and
 //! the bit grinds into the rock.
 
-use weft_sdk::{EntityKind, Output, Registry, World};
+use weft_sdk::{EntityKind, Holder, Output, Registry, World};
 
 use super::CORE;
 use crate::lib::Pos;
@@ -29,7 +29,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &CORE)
+        .component(Holder::block_id(owner), &CORE)
         .is_some_and(|core| core.rod == id)
 }
 

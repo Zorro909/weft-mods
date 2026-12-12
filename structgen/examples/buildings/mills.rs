@@ -8,8 +8,8 @@ use crate::structure_file::Structure;
 
 pub const BUILDINGS: &[Building] = &[("post_mill", post_mill), ("tower_mill", tower_mill)];
 
-const SAILCLOTH: &str = "base:wool";
-const MILLSTONE: &str = "base:stone_slab[type=bottom]";
+const SAILCLOTH: &str = "base:white_wool";
+const MILLSTONE: &str = "base:limestone_slab[type=bottom]";
 
 /// A timber body raised on its post over a round stone roundhouse, four great sails on its
 /// front. The door is in the roundhouse, under the sails; a ladder up the post leads into the

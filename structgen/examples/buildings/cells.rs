@@ -54,7 +54,7 @@ impl<'a> Cells<'a> {
     /// ground under it.
     pub fn block(&self, at: Cell) -> &'a str {
         if at[1] < 0 {
-            return "base:stone";
+            return "base:limestone";
         }
         if !self.holds(at) {
             return AIR;

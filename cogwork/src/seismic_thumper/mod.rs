@@ -169,12 +169,9 @@ pub fn register(r: &mut Registry) {
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
         .on_break(crate::loading::let_go)
-        .entity(|entity| {
-            entity
-                .attach(&SURVEY)
-                .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
-                .attach(&crate::machine::METER)
-        })
+        .attach(&SURVEY)
+        .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
+        .attach(&crate::machine::METER)
         .opens(&THUMPER_MENU)
         .tab(&crate::TAB);
     r.menu(&THUMPER_MENU).screen(screen::screen);
@@ -185,14 +182,12 @@ pub fn register(r: &mut Registry) {
 /// surveying already.
 fn start(packet: &Packet, start: Start) {
     let world = packet.world();
-    let (Some(block), Some(player)) = (world.entity(start.owner), world.entity(packet.player()))
-    else {
-        return;
-    };
-    if !crate::ghost::within_reach(block.pos, player.pos) {
+    if !crate::ghost::player_in_reach(&world, start.owner, packet.player()) {
         return;
     }
-    let pos = Pos::from(block.block_pos());
+    let Some(pos) = world.block_location(start.owner).map(Pos::from) else {
+        return;
+    };
     let Some(survey) = world.component_mut(start.owner, &SURVEY) else {
         return;
     };

@@ -4,7 +4,7 @@
 //! `assets/animations/shaker_screen_tray.animation.json`, jolting back and forth toward its
 //! front, and rattles now and then.
 
-use weft_sdk::{Dir, EntityKind, Output, Registry, World};
+use weft_sdk::{Dir, EntityKind, Holder, Output, Registry, World};
 
 use super::{SHAKER, Shaker, Status};
 use crate::lib::Pos;
@@ -28,7 +28,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &SHAKER)
+        .component(Holder::block_id(owner), &SHAKER)
         .is_some_and(|shaker| shaker.tray == id)
 }
 

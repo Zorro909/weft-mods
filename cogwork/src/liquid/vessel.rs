@@ -20,7 +20,7 @@ use crate::tank::Tank;
 /// A holder of liquid: one block, or a tank of several.
 pub enum Vessel {
     /// A liquid tube, a pump, an intake, a machine or a coke oven's door or drain: its block
-    /// entity, where it is, how much it holds, and how it passes liquid on.
+    /// instance ID, where it is, how much it holds, and how it passes liquid on.
     One {
         id: u64,
         pos: Pos,
@@ -268,7 +268,7 @@ impl Vessel {
         }
     }
 
-    /// Its blocks, each with its block entity.
+    /// Its block instance IDs and positions.
     pub(super) fn blocks(&self) -> Vec<(u64, Pos)> {
         match self {
             Vessel::One { id, pos, .. } => vec![(*id, *pos)],

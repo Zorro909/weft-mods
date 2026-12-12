@@ -2,7 +2,7 @@
 //! its front, cook its coal for the ticks the call stands for (`batch`), and let its creosote
 //! down into its drains; then show it: the door glowing and smoke over the top while it cooks.
 
-use weft_sdk::{Item, ItemStack, Output, StackData, SystemBatch, Vec3, World};
+use weft_sdk::{Holder, Item, ItemStack, Output, StackData, SystemBatch, Vec3, World};
 
 use super::batch::Done;
 use super::{COKE, COKE_OVEN, Coking, SHAPE, SMOKE, SULFUR, Status, part_at};
@@ -18,11 +18,11 @@ const SMOKE_HEIGHT: f64 = 2.05;
 
 pub fn tick(batch: &mut SystemBatch<Coking>) {
     let world = batch.world();
-    for (id, coking, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, coking, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&COKE_OVEN) {
             continue;
         }
@@ -48,7 +48,7 @@ fn creosote() -> LiquidKey {
 
 /// Cooks the coal in the input of the coke oven `id` at `pos` for `ticks`.
 fn cook(world: &World, id: u64, pos: Pos, coking: &mut Coking, ticks: u32) -> Status {
-    let input = world.inventory(id).group("input");
+    let input = world.inventory(Holder::block_id(id)).group("input");
     let coal = input.get(0).count;
     coking.cook(ticks, coal, |done| finish(world, id, pos, done))
 }
@@ -66,12 +66,12 @@ fn finish(world: &World, id: u64, pos: Pos, done: Done) -> Result<(), Status> {
         return Err(Status::NoDrain);
     }
     let made = [stack_of(&COKE, done.coal), stack_of(&SULFUR, done.sulfur)];
-    let output = world.inventory(id).group("output");
+    let output = world.inventory(Holder::block_id(id)).group("output");
     if !crate::store::insert_all(output, &made) {
         return Err(Status::Full);
     }
     door.put(&mut holders, creosote(), done.creosote);
-    let input = world.inventory(id).group("input");
+    let input = world.inventory(Holder::block_id(id)).group("input");
     input.set(0, input.get(0).shrink(done.coal));
     Ok(())
 }

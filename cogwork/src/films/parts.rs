@@ -20,8 +20,8 @@ pub static FURNACE: Block = Block::named("base:furnace");
 pub static OAK_LOG: Block = Block::named("base:oak_log");
 pub static OAK_PLANKS: Block = Block::named("base:oak_planks");
 pub static OAK_SLAB: Block = Block::named("base:oak_planks_slab");
-pub static STONE_BRICKS: Block = Block::named("base:stone_bricks");
-pub static COBBLESTONE: Block = Block::named("base:cobblestone");
+pub static LIMESTONE_BRICKS: Block = Block::named("base:limestone_bricks");
+pub static COBBLED_LIMESTONE: Block = Block::named("base:cobbled_limestone");
 pub static GLOWSTONE: Block = Block::named("base:glowstone");
 pub static GRAVEL: Block = Block::named("base:gravel");
 pub static GRASS: Block = Block::named("base:grass");
@@ -50,7 +50,7 @@ pub fn spring_engine(set: &Set, at: Pos, toward: Dir) {
 /// Sets the stored spring energy of the spring engine at `at`.
 pub fn wind_spring(set: &Set, at: Pos, energy: u32) {
     let world = set.world();
-    let id = world.block_entity(set.at(at));
+    let id = world.block_instance(set.at(at));
     if let Some(engine) = world.component_mut(id, &ENGINE) {
         engine.wound = energy;
     }
@@ -142,7 +142,7 @@ pub fn start_quarry(set: &Set, at: Pos, front: Dir, kind: &Kind, start_y: i32) {
     let world = set.world();
     let pos = set.at(at);
     let frame = Frame::plan(&world, pos, front, kind);
-    let Some(dig) = world.component_mut(world.block_entity(pos), &DIG) else {
+    let Some(dig) = world.component_mut(world.block_instance(pos), &DIG) else {
         return;
     };
     dig.frame = frame;

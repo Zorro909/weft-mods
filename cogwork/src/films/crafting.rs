@@ -1,6 +1,6 @@
 //! The south side of the hall, east of the oil engine: autocrafting in two steps along one
 //! row, west to east. Sticks go by tube into a bench that makes wooden cogs, a timber tube
-//! takes them on to a second bench, which also gets cobblestone from the chest at the row's
+//! takes them on to a second bench, which also gets cobbled limestone from the chest at the row's
 //! east end and makes stone cogs; those leave it to the north, into the last chest.
 //!
 //! Nothing here has an engine of its own but the last timber tube: a torque shaft runs behind
@@ -26,7 +26,7 @@ const COGS: Pos = Pos::new(12, 0, ROW_Z);
 pub const STONE_COGS: Pos = Pos::new(16, 0, ROW_Z);
 const COBBLE: Pos = Pos::new(19, 0, ROW_Z);
 /// Timber tubes the shaft drives: out of the stick chest, out of the first bench, and out of
-/// the cobblestone chest.
+/// the cobbled limestone chest.
 const PULLS: [Pos; 3] = [
     Pos::new(9, 0, ROW_Z),
     Pos::new(13, 0, ROW_Z),
@@ -83,17 +83,17 @@ pub fn build(set: &Set) {
 /// the row waits for the shaft to turn.
 pub fn start(set: &Set) {
     stock(set, STICKS, &["base:stick"], 6);
-    stock(set, COBBLE, &["base:cobblestone"], 6);
+    stock(set, COBBLE, &["base:cobbled_limestone"], 6);
     fuel(set, OUT_ENGINE);
     let world = set.world();
     let item = |name: &str| Item::lookup(name).unwrap_or(0);
     let (cogs, stone_cogs) = (
-        world.block_entity(set.at(COGS)),
-        world.block_entity(set.at(STONE_COGS)),
+        world.block_instance(set.at(COGS)),
+        world.block_instance(set.at(STONE_COGS)),
     );
     for cell in ROUND {
         set_ghost(&world, cogs, cell, item("base:stick"));
-        set_ghost(&world, stone_cogs, cell, item("base:cobblestone"));
+        set_ghost(&world, stone_cogs, cell, item("base:cobbled_limestone"));
     }
     set_ghost(&world, stone_cogs, MIDDLE, item("cogwork:wooden_cog"));
 }

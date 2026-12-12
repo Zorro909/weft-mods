@@ -4,7 +4,8 @@
 
 use strum::{IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Component, EntityKind, Output, Registry, SystemBatch, Use, World, component_flags, value,
+    Arg, Component, EntityKind, Holder, Output, Registry, SystemBatch, Use, World, component_flags,
+    value,
 };
 
 use super::HAND_BELLOWS;
@@ -68,7 +69,7 @@ pub fn register(r: &mut Registry) {
         // The bag and handle too, so aiming at them aims at the block.
         .hitbox([0.0; 3], [16.0, 15.0, 16.0])
         .on_use(pump)
-        .entity(|entity| entity.attach(&PUMPED));
+        .attach(&PUMPED);
     // Small enough to stay inside the block, so aiming at it aims at the block.
     crate::owned::kind(r.entity(&BAG), claims)
         .texture(MODEL)
@@ -79,14 +80,14 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &PUMPED)
+        .component(Holder::block_id(owner), &PUMPED)
         .is_some_and(|pumped| pumped.bag == id)
 }
 
 /// Whether the hand bellows `id` blows now.
 pub fn blowing(world: &World, id: u64) -> bool {
     world
-        .component(id, &PUMPED)
+        .component(Holder::block_id(id), &PUMPED)
         .is_some_and(|pumped| pumped.blows_at(world.game_time()))
 }
 
@@ -95,11 +96,11 @@ pub fn blowing(world: &World, id: u64) -> bool {
 fn tick(batch: &mut SystemBatch<Pumped>) {
     let world = batch.world();
     let now = world.game_time();
-    for (id, pumped, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, pumped, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&HAND_BELLOWS) {
             continue;
         }
@@ -121,14 +122,14 @@ fn pump(click: &mut Use) -> bool {
         return false;
     }
     let pos = Pos::from(click.pos());
-    let id = world.block_entity(pos);
-    let Some(mut pumped) = world.component(id, &PUMPED) else {
+    let id = world.block_instance(pos);
+    let Some(mut pumped) = world.component(Holder::block_id(id), &PUMPED) else {
         return false;
     };
     if !pumped.pump(world.game_time()) {
         return true;
     }
-    world.set_component(id, &PUMPED, pumped);
+    world.set_component(Holder::block_id(id), &PUMPED, pumped);
     world.action_play(pumped.bag, SQUEEZE, false);
     world.play_sound(&crate::sounds::HAND_BELLOWS, pos.center(), 1.0);
     let target = super::target(&world, pos);

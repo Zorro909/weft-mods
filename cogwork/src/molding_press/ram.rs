@@ -3,7 +3,7 @@
 //! press it plays the clip `press` of `assets/animations/molding_press_ram.animation.json`,
 //! coming down onto the mold and rising again, with a hydraulic thump.
 
-use weft_sdk::{Dir, EntityKind, Output, Registry, World};
+use weft_sdk::{Dir, EntityKind, Holder, Output, Registry, World};
 
 use super::{PRESSING, Pressing};
 use crate::lib::Pos;
@@ -25,7 +25,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &PRESSING)
+        .component(Holder::block_id(owner), &PRESSING)
         .is_some_and(|pressing| pressing.ram == id)
 }
 

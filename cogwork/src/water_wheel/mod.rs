@@ -48,16 +48,16 @@ pub fn register(r: &mut Registry) {
         .mined_by("axe", tool_tier::HAND)
         .sound_group("base:block.wood")
         .tab(&crate::TAB)
-        .entity(|entity| {
-            entity.attach(&WHEEL).attach(&wheel::SHOWN).attach_with(
-                &ENERGY,
-                Energy {
-                    capacity: STORES,
-                    max_out: OFFERS,
-                    ..Energy::default()
-                },
-            )
-        });
+        .attach(&WHEEL)
+        .attach(&wheel::SHOWN)
+        .attach_with(
+            &ENERGY,
+            Energy {
+                capacity: STORES,
+                max_out: OFFERS,
+                ..Energy::default()
+            },
+        );
     wheel::register(r);
 }
 
@@ -65,11 +65,11 @@ pub fn register(r: &mut Registry) {
 /// turns its wheel by how it runs.
 fn tick(batch: &mut SystemBatch<Wheel>) {
     let world = batch.world();
-    for (id, wheel, ticks) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, wheel, ticks) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         let block_state = world.block_typed(pos);
         if !block_state.is(&WATER_WHEEL) {
             continue;

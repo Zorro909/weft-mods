@@ -117,6 +117,20 @@ mod tests {
     }
 
     #[test]
+    fn processing_machines_take_any_smooth_rock() {
+        for machine in ["millstone", "grinding_mill", "clarifier"] {
+            let recipe = RECIPES.iter().find(|recipe| result(recipe) == machine);
+            let Some(Recipe::Shaped { key, .. }) = recipe else {
+                panic!("no shaped recipe for {machine}");
+            };
+            assert!(
+                key.contains(&('S', "#smooth_rock")),
+                "{machine} takes smooth rock"
+            );
+        }
+    }
+
+    #[test]
     fn a_recipe_reads_as_its_file_writes_it() {
         let cog = RECIPES.iter().find(|r| result(r) == "wooden_cog");
         let Some(Recipe::Shaped {

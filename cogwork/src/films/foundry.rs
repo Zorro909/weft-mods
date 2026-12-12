@@ -181,7 +181,7 @@ pub fn start(set: &Set) {
     }
 
     let world = set.world();
-    if let Some(forging) = world.component_mut(world.block_entity(set.at(ANVIL_AT)), &FORGING) {
+    if let Some(forging) = world.component_mut(world.block_instance(set.at(ANVIL_AT)), &FORGING) {
         forging.bloom = 1;
         forging.strikes = 2;
     }

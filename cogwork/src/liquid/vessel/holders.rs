@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use weft_sdk::World;
+use weft_sdk::{Holder, World};
 
 use crate::liquid::{HELD, Held};
 
@@ -47,7 +47,10 @@ impl<'a> Holders<'a> {
     pub fn get(&self, id: u64) -> Held {
         match self.index.get(&id) {
             Some(&i) => self.values[i],
-            None => self.world.component(id, &HELD).unwrap_or_default(),
+            None => self
+                .world
+                .component(Holder::block_id(id), &HELD)
+                .unwrap_or_default(),
         }
     }
 

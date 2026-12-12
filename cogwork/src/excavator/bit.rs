@@ -3,8 +3,8 @@
 //! shaft (`rig`), a model of its own texture.
 
 use weft_sdk::{
-    Component, EntityKind, Item, ItemStack, Registry, StackData, WithComponents, World, abi,
-    tool_tier,
+    Component, EntityKind, Holder, Item, ItemStack, Registry, StackData, WithComponents, World,
+    abi, tool_tier,
 };
 
 use crate::lib::BlockState;
@@ -84,13 +84,13 @@ pub fn of(stack: ItemStack) -> Option<&'static Bit> {
 
 /// What is in the bit slot of the quarry `id`: nothing for one without a bit group.
 pub fn fitted(world: &World, id: u64) -> ItemStack {
-    let group = world.inventory(id).find_group(GROUP);
+    let group = world.inventory(Holder::block_id(id)).find_group(GROUP);
     group.map_or(ItemStack::EMPTY, |group| group.get(0))
 }
 
 /// Wears the bit fitted in the quarry `id` by one block; a worn-out bit is gone.
 pub fn wear(world: &World, id: u64) {
-    let Some(group) = world.inventory(id).find_group(GROUP) else {
+    let Some(group) = world.inventory(Holder::block_id(id)).find_group(GROUP) else {
         return;
     };
     let bit = group.get(0);

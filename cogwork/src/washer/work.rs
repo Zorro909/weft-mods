@@ -4,7 +4,7 @@
 //! once the wash is done and its Common Ore Rubble is in the output; Ore Rubble already washed
 //! goes on to the output as it is.
 
-use weft_sdk::{StackData, SystemBatch, World};
+use weft_sdk::{Holder, StackData, SystemBatch, World};
 
 use super::{Status, WASHER, Wash, paddle};
 use crate::lib::{Pos, TypedWorld};
@@ -21,11 +21,11 @@ const WASH_COST: i64 = 400;
 
 pub fn tick(batch: &mut SystemBatch<Wash>) {
     let world = batch.world();
-    for (id, wash, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, wash, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&WASHER) {
             continue;
         }
@@ -60,7 +60,7 @@ fn lacks(water: u32, room: bool) -> Option<Status> {
 /// Washes the first Ore Rubble in the input of the washer `id` once it has what that takes and
 /// has paid for it, or passes it on when it is washed already.
 fn work(world: &World, id: u64, wash: &mut Wash) -> Status {
-    let inventory = world.inventory(id);
+    let inventory = world.inventory(Holder::block_id(id));
     let input = inventory.group("input");
     let Some((slot, ore, grade)) = waiting(&input) else {
         return Status::Idle;
@@ -99,7 +99,9 @@ fn use_water(world: &World, id: u64) {
 
 /// Millibuckets of water the washer `id` holds.
 fn water(world: &World, id: u64) -> u32 {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     if crate::liquid::is_water(held.liquid) {
         held.amount
     } else {

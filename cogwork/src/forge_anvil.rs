@@ -10,8 +10,8 @@
 
 use strum::{IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, Component, Facings, Item, ItemStack, Output, Registry, StackData, SystemBatch,
-    Toward, Use, Vec3, World, component_flags, tool_tier, value,
+    Arg, Block, Component, Facings, Holder, Item, ItemStack, Output, Registry, StackData,
+    SystemBatch, Toward, Use, Vec3, World, component_flags, tool_tier, value,
 };
 
 use crate::lib::{Pos, TypedWorld};
@@ -127,7 +127,7 @@ pub fn register(r: &mut Registry) {
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
         .on_use(use_anvil)
-        .entity(|entity| entity.attach(&FORGING))
+        .attach(&FORGING)
         .tab(&crate::TAB);
     r.item(&FORGE_HAMMER)
         .durability(HAMMER_LASTS)
@@ -138,11 +138,11 @@ pub fn register(r: &mut Registry) {
 /// Every anvil shows whether a bloom lies on it, and how far drawn.
 fn tick(batch: &mut SystemBatch<Forging>) {
     let world = batch.world();
-    for (id, forging, _) in batch.iter_mut() {
-        let Some(entity) = world.entity(id) else {
+    for (owner, forging, _) in batch.iter_mut() {
+        let id = owner.entity;
+        let Some(pos) = world.block_location(id).map(Pos::from) else {
             continue;
         };
-        let pos = Pos::from(entity.block_pos());
         if !world.block_typed(pos).is(&FORGE_ANVIL) {
             continue;
         }
@@ -158,8 +158,8 @@ fn tick(batch: &mut SystemBatch<Forging>) {
 fn use_anvil(click: &mut Use) -> bool {
     let world = click.world();
     let pos = Pos::from(click.pos());
-    let id = world.block_entity(pos);
-    let Some(mut forging) = world.component(id, &FORGING) else {
+    let id = world.block_instance(pos);
+    let Some(mut forging) = world.component(Holder::block_id(id), &FORGING) else {
         return false;
     };
     let player = click.player();

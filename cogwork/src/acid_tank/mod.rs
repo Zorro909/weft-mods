@@ -15,8 +15,8 @@ pub use brew::ACID_HELD;
 use brew::WATER_HELD;
 use strum::{FromRepr, IntoStaticStr, VariantArray};
 use weft_sdk::{
-    Arg, Block, ClientView, Component, ENERGY, Facings, Holder, Holds, ItemStack, Menu, Registry,
-    S, Slots, Toward, Ui, World, component_flags, tool_tier, value,
+    Arg, Block, ClientView, Component, ENERGY, Facings, Holder, ItemStack, Menu, Registry, S,
+    Slots, Toward, Ui, World, component_flags, tool_tier, value,
 };
 
 pub static ACID_TANK: Block = Block::named("acid_tank");
@@ -84,13 +84,10 @@ pub fn register(r: &mut Registry) {
         .hardness(4.0)
         .mined_by("pickaxe", tool_tier::HAND)
         .sound_group("base:block.stone")
-        .entity(|entity| {
-            entity
-                .attach(&BREW)
-                .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
-                .attach(&crate::machine::METER)
-                .inventory(INPUT)
-        })
+        .attach(&BREW)
+        .attach_with(&ENERGY, crate::machine::energy(STORES, MAX_IN))
+        .attach(&crate::machine::METER)
+        .inventory(INPUT)
         .opens(&ACID_TANK_MENU)
         .tab(&crate::TAB);
     r.menu(&ACID_TANK_MENU)

@@ -3,13 +3,12 @@
 //! turns by the looping clips of `assets/animations/water_wheel.animation.json`, `turn` while the
 //! wheel runs and the slow `creep` while its store is full, and creaks now and then as it goes.
 
-use weft_sdk::{Component, Dir, EntityKind, Output, Registry, World, value};
+use weft_sdk::{Component, Dir, EntityKind, Holder, Output, Registry, World, value};
 
 use super::flow::Speed;
 use super::{WHEEL, Wheel};
 use crate::lib::Pos;
 
-/// Named apart from the block, whose block entity takes the block's name.
 static WHEEL_ENTITY: EntityKind = EntityKind::named("water_wheel_paddles");
 
 /// The model, its texture and its clips.
@@ -44,7 +43,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &WHEEL)
+        .component(Holder::block_id(owner), &WHEEL)
         .is_some_and(|wheel| wheel.entity == id)
 }
 
@@ -63,9 +62,13 @@ pub fn show(world: &World, id: u64, pos: Pos, out: Dir, wheel: &mut Wheel, speed
         entity: wheel.entity,
         speed: speed as u32,
     };
-    if world.component(id, &SHOWN).unwrap_or_default() != now {
+    if world
+        .component(Holder::block_id(id), &SHOWN)
+        .unwrap_or_default()
+        != now
+    {
         world.action_play(wheel.entity, clip(speed), speed != Speed::Still);
-        world.set_component(id, &SHOWN, now);
+        world.set_component(Holder::block_id(id), &SHOWN, now);
     }
     if creaks(speed, world.game_time()) {
         world.play_sound(&crate::sounds::WATER_WHEEL, pos.center(), 1.0);

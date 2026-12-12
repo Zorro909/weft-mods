@@ -3,7 +3,7 @@
 //! server starts its clip in `assets/animations/millstone_runner.animation.json`, a whole turn
 //! about its spindle, and the stone grinds.
 
-use weft_sdk::{EntityKind, Output, Registry, World};
+use weft_sdk::{EntityKind, Holder, Output, Registry, World};
 
 use super::MILL;
 use crate::lib::Pos;
@@ -28,7 +28,7 @@ pub fn register(r: &mut Registry) {
 
 fn claims(world: &World, owner: u64, id: u64) -> bool {
     world
-        .component(owner, &MILL)
+        .component(Holder::block_id(owner), &MILL)
         .is_some_and(|mill| mill.runner == id)
 }
 

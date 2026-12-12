@@ -7,7 +7,7 @@
 //! moves its temperature (`heat::step`).
 
 use strum::VariantArray;
-use weft_sdk::{ENERGY, ItemStack, World};
+use weft_sdk::{ENERGY, Holder, ItemStack, World};
 
 use super::super::column::Layout;
 use super::super::heat::{self, Band};
@@ -163,14 +163,16 @@ fn fill(world: &World, taps: &[Pos], liquid: LiquidKey, mut amount: u32) {
 /// Puts a sulfur into the output of the controller `id`; whether it fit. With `simulate`
 /// nothing changes.
 fn sulfur_fits(world: &World, id: u64, simulate: bool) -> bool {
-    let output = world.inventory(id).group("output");
+    let output = world.inventory(Holder::block_id(id)).group("output");
     let sulfur: ItemStack = crate::coke_oven::SULFUR.stack(1);
     crate::store::insert_into(output, sulfur, simulate).is_empty()
 }
 
 /// Millibuckets of crude the controller `id` holds.
 fn crude_held(world: &World, id: u64) -> u32 {
-    let held = world.component(id, &HELD).unwrap_or_default();
+    let held = world
+        .component(Holder::block_id(id), &HELD)
+        .unwrap_or_default();
     if held.liquid == crude() {
         held.amount
     } else {
@@ -192,10 +194,10 @@ fn draw_heat(world: &World, id: u64, heaters: &[Pos]) -> Heating {
     if draw_liquid(world, heaters, crate::steam::key(), STEAM_A_TICK) {
         return Heating::Steam;
     }
-    let stores = heaters.iter().map(|&heater| world.block_entity(heater));
+    let stores = heaters.iter().map(|&heater| world.block_instance(heater));
     let stored: i64 = stores
         .clone()
-        .filter_map(|id| world.component(id, &ENERGY))
+        .filter_map(|id| world.component(Holder::block_id(id), &ENERGY))
         .map(|energy| energy.stored)
         .sum();
     if stored < BURNER_A_TICK {
@@ -217,9 +219,11 @@ fn draw_heat(world: &World, id: u64, heaters: &[Pos]) -> Heating {
 /// Takes `amount` of `liquid` out of the holders at `at` together, if they hold that much;
 /// whether it did.
 fn draw_liquid(world: &World, at: &[Pos], liquid: LiquidKey, amount: u32) -> bool {
-    let ids: Vec<u64> = at.iter().map(|&pos| world.block_entity(pos)).collect();
+    let ids: Vec<u64> = at.iter().map(|&pos| world.block_instance(pos)).collect();
     let held_there = |id: u64| {
-        let held = world.component(id, &HELD).unwrap_or_default();
+        let held = world
+            .component(Holder::block_id(id), &HELD)
+            .unwrap_or_default();
         if held.liquid == liquid {
             held.amount
         } else {
