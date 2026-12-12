@@ -145,12 +145,12 @@ engines and directing tubes.
 
 1. Put a chest down, a timber tube next to it, and a line of stone tubes to a second chest.
 2. Place a spring engine against the timber tube (its trunk points into the block you click)
-   and wind it: use it a few times with an empty hand. Items leave the first chest and travel
+   and wind it with an empty hand. Twenty turns give 100 seconds at full draw. Items leave the first chest and travel
    to the second.
-3. Place a Timber Quarry with a chest beside it, put logs and string in its frame slots and a
+3. Place a Timber Quarry with a chest beside it, put 10 logs and 10 string in its frame slots and a
    stone drill bit in its bit slot, and drive it with a water wheel over a stream or a wound
    spring engine. It lashes a frame round the 5 by 5 area behind it and digs it out 16 deep.
-4. Later, an Iron Quarry with ember engines on it digs wider and deeper, and a washer between it
+4. Later, an Iron Quarry with 46 iron ingots for its frame digs wider and deeper, and a washer between it
    and the grinding mill makes its Ore Rubble grind into more raw ore.
 5. With steel, a core drill finds where the ore is, a Steel Excavator digs it out, and a
    flotation cell after the washer makes it Rich. A Gantry Excavator digs much bigger areas

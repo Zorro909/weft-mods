@@ -33,14 +33,28 @@ enum Way {
 /// One block of frame a tick, after those the frame passes over; mining begins once all are up.
 /// What stands in the way is cleared with `drill`, if the quarry has one.
 pub fn build_frame(world: &World, quarry: Quarry, dig: &mut Dig, drill: Option<Drill>) {
-    let cells = dig.frame.cells();
-    while let Some(&cell) = cells.get(dig.step as usize) {
+    while let Some(cell) = dig.frame.cell(dig.step) {
         let Some(block_state) = world.block_loaded_typed(cell) else {
             dig.set_status(Status::Blocked);
             return;
         };
-        if frame_passes_over(block_state) {
-            dig.step += 1;
+        if quarry
+            .kind
+            .frame_blocks()
+            .any(|frame| block_state.is(frame))
+        {
+            leave(dig);
+            continue;
+        }
+        if Kind::is_part(block_state) {
+            dig.set_status(Status::WrongFrame);
+            return;
+        }
+        if block_state
+            .hardness()
+            .is_some_and(|hardness| hardness < 0.0)
+        {
+            leave(dig);
             continue;
         }
         if block_state.can_build_into() {
@@ -158,14 +172,6 @@ fn cleared(dig: &mut Dig, mined: Mined) -> Status {
 /// ticks, carrying a try on until it is paid for.
 fn try_now(refused: u32, spent: i64, now: u64) -> bool {
     refused < JAM_AFTER || spent > 0 || now.is_multiple_of(JAM_RETRY)
-}
-
-/// Whether the frame leaves a block as it is: a frame already, a quarry, or what can't be broken.
-fn frame_passes_over(block_state: BlockState) -> bool {
-    Kind::is_part(block_state)
-        || block_state
-            .hardness()
-            .is_some_and(|hardness| hardness < 0.0)
 }
 
 #[cfg(test)]

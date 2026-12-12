@@ -4,7 +4,7 @@
 //! marked `paid` and gives it back when broken, the same on every try, so a machine with a full
 //! output can't break it for nothing. The others, the Timber Quarry's lashed logs and the Iron
 //! Quarry's bars, are poles joined toward the frame blocks beside them, drawn from a hub-and-arm
-//! model (`arms`), and give back what they were built of when broken.
+//! model (`arms`). They refund one log per six posts or one ingot per pair.
 //!
 //! `gantry_frame` is the plain lattice the Gantry built with energy alone before composite
 //! panels: it stays in worlds that have it, holds up the frames already built, alone or finished
@@ -120,14 +120,21 @@ fn register_poles(r: &mut Registry, poles: &'static Poles) {
     for dir in Dir::ALL {
         builder = builder.prop(dir.name(), ["false", "true"]);
     }
+    // A post saved without this property cost a full log or ingot.
     builder
+        .prop(PAID, ["true", "false"])
         .states(move |props, state| model(props, state, poles.model))
         .on_neighbor(move |event| refresh(&event.world(), event.pos().into(), poles.block))
         .hardness(1.0)
         .mined_by(poles.mined_by, tool_tier::HAND)
         .sound_group(poles.sound_group)
-        .drops(poles.drops, 1)
         .no_item();
+    r.loot(poles.block).pool(
+        Pool::new()
+            .when(Cond::harvested())
+            .when(paid())
+            .item(poles.drops),
+    );
 }
 
 /// The hub with a pole toward every side it joins, lashed or riveted where poles meet at an

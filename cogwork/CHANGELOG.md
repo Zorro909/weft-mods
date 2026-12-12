@@ -23,8 +23,8 @@
 - The water wheel: over flowing water it turns and makes 12 energy a tick, pushed out of its
   axle.
 - The wooden axle, a cheap wooden torque shaft.
-- Spring engines are wound by hand: use one with an empty hand to turn its crank, 200 energy a
-  turn, up to 10,000, which runs it down at 10 a tick.
+- Spring engines are wound by hand: use one with an empty hand to turn its crank. Twenty turns
+  store 20,000 energy for 100 seconds at full draw.
 - The shaker screen sifts Rubble with engine energy, as the sieve does: tubes bring the Rubble,
   and what it sifts out leaves by its front.
 - The grinding mill grinds Ore Rubble into raw ore with engine energy, as the millstone does,
@@ -34,7 +34,7 @@
 - The driven bellows does the same for as long as an engine feeds it 20 energy a tick, its cogs
   pumping the bag.
 - The Iron Quarry, the quarry after the Timber Quarry: it builds a frame of iron bars, an iron
-  ingot a block that comes back when the frame is broken, around a 9 by 9 area (up to 17 by 17
+  ingot per pair of posts that comes back when the frame is broken, around a 9 by 9 area (up to 17 by 17
   with markers) and digs it 64 deep with an iron drill bit at up to 60 energy a tick, bringing up
   a quarter more Ore Rubble than the Timber Quarry.
 - The washer washes Poor Ore Rubble into Common with engine energy and water, its paddle wheel
@@ -113,6 +113,8 @@
 
 ### Changed
 
+- Default frames now take 10 logs and 10 string for Timber or 46 ingots for Iron. Dismantling
+  returns one log or ingot per bundle. Existing posts keep their full refund.
 - The new machines and showcase run on Weft v26.12.1. The millstone, grinding mill and
   clarifier take any smooth rock. Quarries process sandstone as rubble and copper as ore.
 - The Gantry Excavator is made of composite panels and plastic gears around a Steel Excavator,
@@ -131,6 +133,10 @@
 - Liquid tubes now join quarries, which take lubricant.
 - Ember engines no longer burn lava: their fuel slot refuses lava buckets. A lava bucket already
   in one stays in its slot unburnt until taken out. Lava burns in the firebox instead.
+
+### Fixed
+
+- A quarry stops at another tier's frame. Gantry Excavators still accept their old lattice.
 
 ## 0.4.5 - 2026-12-11
 

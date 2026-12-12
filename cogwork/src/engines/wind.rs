@@ -8,8 +8,8 @@ use super::{ENGINE, Kind, piston};
 use crate::lib::Pos;
 
 /// Energy one turn of the crank winds in, and the most the spring holds.
-const PER_TURN: u32 = 200;
-const FULL: u32 = 10_000;
+const PER_TURN: u32 = 1_000;
+pub const FULL: u32 = 20 * PER_TURN;
 /// Energy a tick the spring gives while it runs down.
 const PER_TICK: u32 = 10;
 
@@ -63,10 +63,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn each_turn_winds_in_two_hundred_up_to_ten_thousand() {
-        assert_eq!(turned(0), Some(200), "the first turn");
-        assert_eq!(turned(9_900), Some(10_000), "the last, cut short");
-        assert_eq!(turned(10_000), None, "full: no more");
+    fn twenty_turns_supply_a_hundred_seconds_at_full_draw() {
+        let mut wound = 0;
+        for turns in 1..=20 {
+            wound = turned(wound).expect("a turn fits");
+            assert_eq!(wound, turns * 1_000);
+        }
+        assert_eq!(turned(wound), None, "full");
+        assert_eq!(turned(19_900), Some(20_000), "top up");
+        assert_eq!(release(wound, 100 * 20, i64::MAX, false), wound);
+        assert_eq!(release(wound, 100 * 20 - 1, i64::MAX, false), wound - 10);
     }
 
     #[test]

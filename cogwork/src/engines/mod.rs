@@ -15,6 +15,8 @@ use weft_sdk::{
     Arg, Block, Component, ENERGY, Energy, Holder, Item, ItemStack, Menu, Registry, S, Slots, Ui,
     World, abi, component_flags, ratio, tool_tier, value,
 };
+#[cfg(feature = "showcase")]
+pub use wind::FULL as FULL_SPRING;
 
 pub static SPRING_ENGINE: Block = Block::named("spring_engine");
 pub static EMBER_ENGINE: Block = Block::named("ember_engine");

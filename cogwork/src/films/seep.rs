@@ -5,18 +5,16 @@
 //! over the ground into Pad R's crude tank, with a gravel path beside it.
 
 use showcase_api::{Film, Look, Set, dolly, flyby, orbit};
-use weft_sdk::{Block, Dir, ENERGY, Shape};
+use weft_sdk::{Dir, ENERGY, Shape};
 
 use super::camera::{between, on_orbit, speeds};
-use super::ground::{clear_trees_near, ground_top, mow};
+use super::ground::{clear_trees_near, mow};
 use super::jetty;
-use super::parts::{GRASS, engine, fuel, liquid_tubes, prefill, shafts};
+use super::parts::{engine, fuel, liquid_tubes, prefill, shafts};
 use super::site::{above, lowered, lowered_block};
 use crate::lib::{BlockState, Pos};
 use crate::oil::{OIL, OIL_SAND, OILY_DIRT};
 use crate::pump::PUMP;
-
-static DIRT: Block = Block::named("base:dirt");
 
 /// The pump, on the seep's puddle.
 pub const PUMP_AT: Pos = Pos::new(-32, 3, -13);
@@ -65,7 +63,6 @@ pub fn build(set: &Set) {
     for (at, toward) in SHAFT_ENGINES {
         engine(set, at, toward);
     }
-    grade_pipe_berm(set);
     liquid_tubes(set, &oil_line());
 }
 
@@ -80,28 +77,6 @@ fn oil_line() -> Vec<Pos> {
     blocks
 }
 
-/// Grades a flush grassy berm (y = 2) under the horizontal y = 3 stretch of `oil_line` so every
-/// tube rests on solid grass with no diagonal steps or floating gaps.
-fn grade_pipe_berm(set: &Set) {
-    let cols = (-12..=-4)
-        .map(|z| (-31, z))
-        .chain((-30..=-21).map(|x| (x, -4)));
-    for (x, z) in cols {
-        let top = ground_top(set, x, z);
-        if top < 2 {
-            for y in top..2 {
-                set.place(Pos::new(x, y, z), BlockState::of(&DIRT));
-            }
-            set.place(Pos::new(x, 2, z), BlockState::of(&GRASS));
-        } else if top > 2 {
-            for y in 3..=top + 1 {
-                set.place(Pos::new(x, y, z), BlockState::AIR);
-            }
-            set.place(Pos::new(x, 2, z), BlockState::of(&GRASS));
-        }
-    }
-}
-
 /// The puddle under the pump, the soaked dirt and oil sand round it (kept flush so no terrain step
 /// sticks up as a pillar), and the ball of oil below.
 fn field(set: &Set) {
@@ -110,14 +85,7 @@ fn field(set: &Set) {
     for (offsets, block) in [(SOAKED_DIRT, &OILY_DIRT), (SOAKED_SAND, &OIL_SAND)] {
         for (dx, dz) in offsets {
             let (x, z) = (puddle.x + dx, puddle.z + dz);
-            let top = ground_top(set, x, z);
-            if top > puddle.y {
-                for y in puddle.y + 1..=top {
-                    set.place(Pos::new(x, y, z), BlockState::AIR);
-                }
-            }
-            let at_y = top.min(puddle.y);
-            set.place(Pos::new(x, at_y, z), BlockState::of(block));
+            set.place(Pos::new(x, puddle.y, z), BlockState::of(block));
         }
     }
     let middle = set.at(puddle.add_y(-FIELD_DEPTH));

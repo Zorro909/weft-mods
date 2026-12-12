@@ -135,12 +135,12 @@ mod tests {
         }
 
         /// Puts up every missing block, as `build_frame` passes over those standing.
-        fn build(&mut self) {
+        fn build(&mut self, batch: u32) {
             for block in self.blocks.iter_mut().filter(|block| block.is_none()) {
                 let takes = takes_batch(self.paid_ahead);
                 self.taken += u32::from(takes);
                 *block = Some(takes);
-                self.paid_ahead = after_putting_up(self.paid_ahead, STEEL_BATCH);
+                self.paid_ahead = after_putting_up(self.paid_ahead, batch);
             }
         }
 
@@ -155,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    fn a_frame_block_takes_a_log_and_a_string() {
+    fn a_timber_bundle_takes_a_log_and_a_string() {
         let slots = [
             ItemStack::new(STRING_ID, 3),
             ItemStack::EMPTY,
@@ -169,7 +169,7 @@ mod tests {
     }
 
     #[test]
-    fn nothing_is_taken_short_of_a_whole_block() {
+    fn nothing_is_taken_short_of_a_whole_bundle() {
         let logs_only = [ItemStack::new(OAK, 5)];
         assert!(taken(&logs_only, &lashed(), is).is_none(), "no string");
         assert!(taken(&[], &lashed(), is).is_none(), "empty");
@@ -204,13 +204,27 @@ mod tests {
     }
 
     #[test]
+    fn breaking_every_post_refunds_exactly_the_bundles_bought() {
+        for kind in super::super::KINDS {
+            let mut frame = Model::new();
+            for gap in [2, 5, 6, 3] {
+                frame.build(kind.frame_batch);
+                frame.break_where(|place| place % gap == 0);
+                assert!(frame.given_back <= frame.taken);
+            }
+            frame.break_where(|_| true);
+            assert_eq!(frame.given_back, frame.taken, "{}", kind.block.path());
+        }
+    }
+
+    #[test]
     fn rebuilding_a_steel_frame_pays_for_every_block_put_up() {
         let mut frame = Model::new();
-        frame.build();
+        frame.build(STEEL_BATCH);
         assert_eq!(frame.taken, 23, "92 blocks take 23 ingots");
         frame.break_where(|place| place % 4 != 0);
         assert_eq!(frame.given_back, 0, "the blocks that took them still stand");
-        frame.build();
+        frame.build(STEEL_BATCH);
         assert_eq!(
             frame.taken,
             23 + 18,
@@ -227,7 +241,7 @@ mod tests {
         };
         let mut frame = Model::new();
         for _ in 0..200 {
-            frame.build();
+            frame.build(STEEL_BATCH);
             if random() % 3 == 0 {
                 // The quarry broken and placed again: a new one has nothing paid ahead.
                 frame.paid_ahead = 0;

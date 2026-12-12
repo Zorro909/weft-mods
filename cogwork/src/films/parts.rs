@@ -48,11 +48,11 @@ pub fn spring_engine(set: &Set, at: Pos, toward: Dir) {
 }
 
 /// Sets the stored spring energy of the spring engine at `at`.
-pub fn wind_spring(set: &Set, at: Pos, energy: u32) {
+pub fn wind_spring(set: &Set, at: Pos) {
     let world = set.world();
     let id = world.block_instance(set.at(at));
     if let Some(engine) = world.component_mut(id, &ENGINE) {
-        engine.wound = energy;
+        engine.wound = crate::engines::FULL_SPRING;
     }
 }
 
@@ -122,7 +122,7 @@ pub fn fit_bit(set: &Set, at: Pos, item: &str, wear: u32) {
 /// Places a pre-built quarry `frame` of `block`, joining pole-style frames toward their neighbors.
 pub fn build_frame(set: &Set, frame: &Frame, block: &Block) {
     let world = set.world();
-    let cells: Vec<Pos> = frame.cells();
+    let cells: Vec<Pos> = frame.cells().collect();
     let poles = BlockState::of(block).prop(Dir::Up.name()).is_some();
     let set_cells: HashSet<Pos> = cells.iter().copied().collect();
     for cell in cells {
@@ -146,7 +146,7 @@ pub fn start_quarry(set: &Set, at: Pos, front: Dir, kind: &Kind, start_y: i32) {
         return;
     };
     dig.frame = frame;
-    dig.step = frame.cells().len() as u32;
+    dig.step = frame.cells().count() as u32;
     dig.set_stage(Stage::Mine);
     dig.set_status(Status::NoPower);
     dig.cursor = frame.first().with_y(set.at(Pos::new(0, start_y, 0)).y);

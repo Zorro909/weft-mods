@@ -169,7 +169,7 @@ pub fn start(set: &Set) {
         &["cogwork:rubble", "base:cobbled_limestone", "base:raw_iron"],
         4,
     );
-    wind_spring(set, SPRING_AT, 10_000);
+    wind_spring(set, SPRING_AT);
     fit_bit(set, QUARRY_AT, "cogwork:stone_bit", 0);
     start_quarry(set, QUARRY_AT, Dir::South, &TIMBER, FLOOR - PIT_DEPTH - 1);
 }

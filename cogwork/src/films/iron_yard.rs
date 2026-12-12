@@ -262,9 +262,9 @@ pub fn start(set: &Set) {
     {
         fuel(set, at);
     }
-    wind_spring(set, SHAKER_PULL_ENGINE, 50_000);
-    wind_spring(set, WASHER_PULL_ENGINE, 50_000);
-    wind_spring(set, MILL_ASSIST, 50_000);
+    wind_spring(set, SHAKER_PULL_ENGINE);
+    wind_spring(set, WASHER_PULL_ENGINE);
+    wind_spring(set, MILL_ASSIST);
     fit_bit(set, QUARRY_AT, "cogwork:iron_bit", 0);
     start_quarry(set, QUARRY_AT, Dir::South, &IRON, FLOOR - PIT_DEPTH - 1);
 

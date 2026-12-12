@@ -42,12 +42,12 @@ use self::site::{PAD_P_TOP, S1_TOP, VALLEY_TOP, at_site, at_works, from_site, on
 /// (S1–S4), Pad R for the refinery, Pad 0 for the hall, Pad P stepped up on the slope south of
 /// the hall for plastics and acid, Pad 1 for the deep digger, and Pad 2 for the seismic thumper
 /// and composite-frame builder.
-const PADS: [Pad; 9] = [
+const PADS: [Pad; 10] = [
     Pad {
         west: -35,
         north: 25,
         east: -13,
-        south: 38,
+        south: 41,
         top: S1_TOP,
         surface: &GRASS,
     },
@@ -74,6 +74,14 @@ const PADS: [Pad; 9] = [
         south: 38,
         top: VALLEY_TOP,
         surface: &GRAVEL,
+    },
+    Pad {
+        west: -41,
+        north: -18,
+        east: -21,
+        south: -2,
+        top: seep::PUMP_AT.y - 1,
+        surface: &GRASS,
     },
     Pad {
         west: -20,

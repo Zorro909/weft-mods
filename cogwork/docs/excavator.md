@@ -6,7 +6,7 @@ goes to the tubes and chests beside it. There are four:
 
 | | Timber Quarry | Iron Quarry | Steel Excavator | Gantry Excavator |
 |---|---|---|---|---|
-| Frame | [lashed frame](#lashed-frame): a log and a string a block | [iron frame](#iron-frame): an iron ingot a block | [steel frame](#steel-frame): a steel ingot every 4 blocks | [composite frame](#composite-frame): a composite panel every 4 blocks |
+| Frame | [lashed frame](#lashed-frame): a log and a string every 6 blocks | [iron frame](#iron-frame): an iron ingot every 2 blocks | [steel frame](#steel-frame): a steel ingot every 4 blocks | [composite frame](#composite-frame): a composite panel every 4 blocks |
 | Inside of its area | 5 by 5, up to 7 by 7 with markers | 9 by 9, up to 17 by 17 with markers | 9 by 9, up to 63 by 63 with markers | 9 by 9, up to 255 by 255 with markers |
 | Digs down to | 16 below itself | 64 below itself | the world's `excavator_lowest_y` | as deep as the world's [settings](#world-settings) let it |
 | Digs with | a [drill bit](#drill-bits), 12 or 18 energy a tick | an iron or steel [drill bit](#drill-bits), 60 or 90 energy a tick | a steel or diamond-tipped [drill bit](#drill-bits), 120 or 160 energy a tick, and more deep down | its own drill, 120 a tick, or a diamond-tipped [drill bit](#drill-bits), 240 a tick; more deep down |
@@ -106,19 +106,21 @@ a pillar is in the pit. When breaking it is refused three times in a row
 (a protected area, say), the quarry is jammed: it tries again only every 5 seconds, so it
 doesn't pay for the block over and over, and goes on once the block is gone.
 
+A quarry reuses matching posts. If a different quarry or frame blocks an edge, construction
+pauses until you clear it. A Gantry also accepts the old lattice. Each bundle pays for new
+posts only. The first post of each bundle holds the refund, even across a save and reload.
+Timber and iron posts built before bundles keep their original one-post refund.
+
 ### Lashed frame
 
-A Timber Quarry builds its frame of log poles lashed with string where they meet. Each block
-takes one log (anything tagged `logs`) and one `base:string` from the quarry's six frame slots;
-with none there, it waits ("Needs what its frame is built of"). A 5 by 5 inside takes 60 of
-each. A lashed frame block broken gives back an oak log; the string is lost.
+One log (anything tagged `logs`) and one string pay for six posts. Put 10 logs and 10 string
+in the frame slots for the default 5 by 5 pit. A full 7 by 7 pit needs 13 of each.
+Dismantling a bundle returns one oak log. The lashings are lost.
 
 ### Iron frame
 
-An Iron Quarry builds its frame of thin iron bars, riveted where they meet. Each block takes one
-iron ingot (anything tagged `ingots/iron`) from the quarry's six frame slots; with none there, it
-waits ("Needs what its frame is built of"). A 9 by 9 inside takes 92 ingots, a 17 by 17 one 156.
-An iron frame block broken gives its ingot back, so a quarry's frame is iron lent, not spent.
+One iron ingot (anything tagged `ingots/iron`) pays for two posts. A 9 by 9 pit takes 46
+ingots and a 17 by 17 pit takes 78. Dismantling a bundle returns one iron ingot.
 
 ### Steel frame
 
@@ -323,6 +325,7 @@ the lubricant it holds.
 | Waiting to start | It has not worked out its area yet. |
 | Not enough energy | Less than standby comes in, or nothing to pay the work with. |
 | Building the frame | |
+| Another quarry or frame blocks the edge | Remove the obstruction or move the quarry. |
 | Needs what its frame is built of | A Timber Quarry is out of logs or string, an Iron Quarry out of iron ingots, a Steel Excavator out of steel ingots, a Gantry Excavator out of composite panels. |
 | Needs a drill bit | A Timber Quarry, Iron Quarry or Steel Excavator has no bit, or its bit is used up. |
 | Mining layer *y* | |

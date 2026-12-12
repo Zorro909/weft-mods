@@ -28,11 +28,12 @@ Several engines can drive the same machine; their energy adds up.
 
 ### Spring Engine
 
-Runs on a spring you wind by hand. Use it with an empty hand to turn its crank once: that winds
-200 energy into the spring, up to 10,000, fifty turns. The spring then runs down into the
-engine, 10 a tick, for as long as there is room in its store; a full spring runs it for over
-eight minutes. A redstone signal holds the spring still, a brake, so a wound engine waits until
-the signal goes. Winding it again tops up what is left.
+Use an empty hand to wind the spring. Each turn adds 1,000 energy. Twenty turns fill it,
+enough for 100 seconds at 10 energy per tick. The spring pauses if its output store fills or
+a redstone signal applies the brake. You can top it up at any time.
+
+One full winding raises a clear starter frame and leaves energy for the first few blocks.
+For continuous digging, use a water wheel. A second wheel lets a stone bit run at full speed.
 
 ```
 ppp       p = #planks          c = #cogs/wood

@@ -39,7 +39,7 @@ pub static TIMBER: Kind = Kind {
             count: 1,
         },
     ],
-    frame_batch: 1,
+    frame_batch: 6,
     standby: Standby::Flat(4),
     inside: Inside {
         default: 5,
@@ -76,7 +76,7 @@ pub static IRON: Kind = Kind {
         material: Material::Tagged(&IRON_INGOTS),
         count: 1,
     }],
-    frame_batch: 1,
+    frame_batch: 2,
     standby: Standby::BySides,
     inside: Inside {
         default: 9,
@@ -290,10 +290,14 @@ mod tests {
     }
 
     #[test]
-    fn a_steel_ingot_pays_for_four_frame_blocks() {
-        assert_eq!(STEEL.frame_batch, 4, "steel: four");
-        assert_eq!(IRON.frame_batch, 1, "iron: each");
-        assert_eq!(TIMBER.frame_batch, 1, "timber: each");
+    fn default_frames_charge_once_per_bundle() {
+        for (kind, bundles) in [(&TIMBER, 10), (&IRON, 46), (&STEEL, 23), (&GANTRY, 23)] {
+            let end = kind.inside.default + 1;
+            let frame = Frame::from(([0, 0, 0], [end, 4, end]));
+            let blocks = frame.cells().count() as u32;
+            assert_eq!(blocks, bundles * kind.frame_batch, "{}", kind.block.path());
+            assert!(kind.frame_cost.iter().all(|cost| cost.count == 1));
+        }
     }
 
     #[test]

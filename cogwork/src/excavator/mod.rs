@@ -105,6 +105,8 @@ pub enum Status {
     NeedsMaterials,
     /// It digs only with a bit, and has none that fits.
     NeedsBit,
+    /// A frame of a different kind occupies the planned edge.
+    WrongFrame,
 }
 
 impl Status {

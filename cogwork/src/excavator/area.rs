@@ -51,25 +51,46 @@ impl Frame {
         [across(self.lo.x, self.hi.x), across(self.lo.z, self.hi.z)]
     }
 
-    /// The frame's blocks: every edge of the box, from the bottom up.
-    pub fn cells(&self) -> Vec<Pos> {
+    /// The edge at a saved construction step, in layer, row and column order.
+    /// The two rings contain full north and south rows with pairs in between.
+    pub fn cell(&self, step: u32) -> Option<Pos> {
         let (lo, hi) = (self.lo, self.hi);
-        let mut cells = Vec::new();
-        for y in lo.y..=hi.y {
-            for z in lo.z..=hi.z {
-                for x in lo.x..=hi.x {
-                    let on = [
-                        x == lo.x || x == hi.x,
-                        y == lo.y || y == hi.y,
-                        z == lo.z || z == hi.z,
-                    ];
-                    if on.iter().filter(|&&on_edge| on_edge).count() >= 2 {
-                        cells.push(Pos::new(x, y, z));
-                    }
-                }
-            }
+        let width = hi.x - lo.x + 1;
+        let depth = hi.z - lo.z + 1;
+        if width < 3 || depth < 3 || hi.y < lo.y {
+            return None;
         }
-        cells
+        let step = i32::try_from(step).ok()?;
+        let ring = 2 * (width + depth - 2);
+        let posts = 4 * (hi.y - lo.y - 1).max(0);
+        let (y, index) = if step < ring {
+            (lo.y, step)
+        } else if step < ring + posts {
+            let post = step - ring;
+            let x = if post % 2 == 0 { lo.x } else { hi.x };
+            let z = if post % 4 < 2 { lo.z } else { hi.z };
+            return Some(Pos::new(x, lo.y + 1 + post / 4, z));
+        } else if hi.y > lo.y && step < 2 * ring + posts {
+            (hi.y, step - ring - posts)
+        } else {
+            return None;
+        };
+        let middle = index - width;
+        let (x, z) = if index < width {
+            (lo.x + index, lo.z)
+        } else if index >= ring - width {
+            (lo.x + index - (ring - width), hi.z)
+        } else {
+            (
+                if middle % 2 == 0 { lo.x } else { hi.x },
+                lo.z + 1 + middle / 2,
+            )
+        };
+        Some(Pos::new(x, y, z))
+    }
+
+    pub fn cells(&self) -> impl Iterator<Item = Pos> {
+        (0..).map_while(|step| self.cell(step))
     }
 
     /// The first block to mine: a corner of the inside, at the top of the frame.
@@ -184,11 +205,7 @@ fn ring_bounds(pos: Pos, is_frame: impl Fn(Pos) -> bool) -> Option<Area> {
         }
     }
     let flat = Frame::from(ring);
-    let missing = flat
-        .cells()
-        .into_iter()
-        .filter(|&cell| !is_frame(cell))
-        .count();
+    let missing = flat.cells().filter(|&cell| !is_frame(cell)).count();
     let [x, z] = flat.inside();
     (x >= 1 && z >= 1 && missing <= 1).then_some(ring)
 }
@@ -200,10 +217,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn rebuilding_keeps_saved_steps_in_layer_row_column_order() {
+        for [x, y, z] in [[3, 0, 7], [10, 4, 10], [4, 4, 6], [256, 4, 256]] {
+            let frame = Frame::from(([-2, -3, -1], [x, y, z]));
+            let mut cells = frame.cells();
+            for row in frame.lo.y..=y {
+                for depth in frame.lo.z..=z {
+                    for col in frame.lo.x..=x {
+                        let corner = [
+                            col == -2 || col == x,
+                            row == -3 || row == y,
+                            depth == -1 || depth == z,
+                        ];
+                        if corner.into_iter().filter(|&edge| edge).count() >= 2 {
+                            assert_eq!(cells.next(), Some(Pos::new(col, row, depth)));
+                        }
+                    }
+                }
+            }
+            assert_eq!(cells.next(), None);
+        }
+    }
+
+    #[test]
     fn frame_has_twelve_edges() {
-        let cells = Frame::from(([0, 0, 0], [10, 4, 10])).cells();
+        let frame = Frame::from(([0, 0, 0], [10, 4, 10]));
+        let cells = frame.cells();
         // Two rings of 40 and four posts of 3 between them.
-        assert_eq!(cells.len(), 40 * 2 + 4 * 3, "rings and posts");
+        assert_eq!(cells.count(), 40 * 2 + 4 * 3, "rings and posts");
     }
 
     #[test]
@@ -219,7 +260,6 @@ mod tests {
         let gaps: Vec<Pos> = gaps.iter().map(|&gap| gap.into()).collect();
         Frame::from((lo, hi))
             .cells()
-            .into_iter()
             .filter(|cell| cell.y == lo[1] && !gaps.contains(cell))
             .collect()
     }
