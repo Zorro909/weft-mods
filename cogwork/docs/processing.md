@@ -85,7 +85,7 @@ SSS       S = #smooth_rock
 PPP       P = #planks
 ```
 
-A round stone runner on a stone bed, turned by hand with its wooden handle. It grinds Ore Rubble
+A stone runner sits in an oak frame above a small tray. Turn the wooden handle to grind Ore Rubble
 into its metal's raw ore (the first item tagged `raw_ores/<metal>`, `base:raw_iron` for iron),
 with water and sand.
 
@@ -192,7 +192,7 @@ PcP       c = #cogs/stone
 LPL       L = #logs
 ```
 
-A wooden trough rimmed in iron, with a paddle wheel of oak blades on an iron axle. It washes
+An oak trough with iron corner fittings. Six blades on open spokes dip into the water. It washes
 Poor Ore Rubble into Common, the paddle churning the water while it works.
 
 - **Ore Rubble in.** Tubes put Ore Rubble, and nothing else, into its three input slots; so can
@@ -203,7 +203,7 @@ Poor Ore Rubble into Common, the paddle churning the water while it works.
   takes only water, hands none on, and shows it in its trough while it has some.
 - **Energy.** A wash takes 400 energy, put in at up to 30 a tick: about two thirds of a second
   an Ore Rubble at full speed. An ember engine runs it at full speed.
-- **Out by its front**, the side with the iron sluice gate, the side that faced you when you
+- **Out by its front**, the side with the iron discharge lip that faced you when you
   placed it, into a tube or a machine there; a timber tube can pull it out too.
 - An Ore Rubble stays in its input, and the water in its trough, until a wash is done and its
   Common Ore Rubble is in the output; with no room there it waits, "Output full". Breaking it

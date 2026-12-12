@@ -136,5 +136,5 @@ hold; the liquids in them, and in a boiler or steam engine, are lost.
 
 ## Their sounds
 
-The steam engine chuffs, deep and loud, twice a turn of its flywheel, and the trip hammer booms at
-each strike, both heard 48 blocks away. The boiler hisses, heard 24 blocks away.
+The steam engine gives two short chuffs per flywheel turn. The trip hammer rings as its head
+hits the glowing bloom. Both carry up to 48 blocks. The boiler hiss carries up to 24 blocks.

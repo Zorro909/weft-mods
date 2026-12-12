@@ -253,6 +253,9 @@ fn runner() -> Picture {
             |_, _, edge| if edge { OAK[0] } else { OAK[3] },
         );
     }
+    Unwrap::new((48, 0), (3, 1, 3)).paint(&mut picture, |x, y| {
+        super::IRON[1 + noise(x, y, 539) as usize % 2]
+    });
     picture
 }
 

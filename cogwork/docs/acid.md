@@ -55,9 +55,9 @@ or lacks, its water and acid, and its sulfur.
 
 ## Leaching Vat
 
-An open plastic vat between four steel corner posts, with a spout at its front. It leaches Rich
-Ore Rubble into Pure; while it holds acid, the acid shows in it, and while it leaches, the acid
-bubbles and fizzes.
+The copper band wraps around a steel vat with a plastic lining. The window above the front
+outlet turns yellow-green when the vat holds acid. Watch for bubbles and listen for the fizz
+as it leaches Rich Ore Rubble into Pure.
 
 - **A leach:** one Rich Ore Rubble, 100 mB of sulfuric acid and 2,000 energy at up to 50 a tick
   (40 ticks) make one Pure Ore Rubble. The Ore Rubble leaves the input, and the acid the vat, only

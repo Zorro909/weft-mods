@@ -4,7 +4,7 @@
 //! catalyst, pellets, sheets, gears, pipes, composite panels and the molds.
 
 use super::liquids::{TUBE_EDGES, liquid_tube, liquid_tube_hub};
-use super::{CLEAR, GLINT, Picture, Rgba, STEEL, Unwrap, noise};
+use super::{CLEAR, COPPER, GLINT, Picture, Rgba, STEEL, Unwrap, noise};
 
 /// Cream plastic, darkest to lightest.
 const PLASTIC: [Rgba; 4] = [
@@ -159,14 +159,14 @@ fn sight_glass() -> Picture {
     picture
 }
 
-/// The press's ram, a 64 by 32 texture: a steel platen polished on its face, and a bright rod.
+/// The polished platen, piston rod and copper collar of the press.
 fn ram() -> Picture {
     let mut picture = Picture::sized(64, 32, CLEAR);
     Unwrap::new((0, 0), (8, 2, 8)).paint(&mut picture, |x, y| {
-        if noise(x, y, 5).is_multiple_of(5) {
-            STEEL[2]
+        if y == 9 {
+            RIVET
         } else {
-            STEEL[3]
+            super::IRON[2 + noise(x, y, 5) as usize % 2]
         }
     });
     Unwrap::new((0, 0), (8, 2, 8)).paint_caps(
@@ -181,6 +181,9 @@ fn ram() -> Picture {
             if x % 2 == 0 { RIVET } else { STEEL[4] }
         },
     );
+    Unwrap::new((0, 11), (4, 1, 4)).paint(&mut picture, |x, y| {
+        COPPER[3 + noise(x, y, 537) as usize % 2]
+    });
     picture
 }
 

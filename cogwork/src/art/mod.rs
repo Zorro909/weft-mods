@@ -36,6 +36,7 @@ mod tank;
 mod timber;
 mod washer;
 mod wheel;
+mod workshop;
 
 /// A color, red, green, blue and alpha.
 pub type Rgba = [u8; 4];
@@ -299,6 +300,7 @@ fn the_pictures_are_what_is_drawn_here() {
         .chain(quarry::all())
         .chain(iron::all())
         .chain(wheel::all())
+        .chain(workshop::all())
         .chain(washer::all())
         .chain(steel::all())
         .chain(steam::all())

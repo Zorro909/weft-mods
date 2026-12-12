@@ -5,7 +5,7 @@
 //! or better passes through untouched. What it washes leaves by its front, the side that faced
 //! the player who placed it, into a tube or a machine there; a timber tube can pull it out too.
 //!
-//! Its shape is the Blockbench model `assets/models/block/washer.json`, an iron-rimmed wooden
+//! Its shape is the Blockbench model `assets/models/block/washer.json`, an iron-bound oak
 //! trough with a bearing on each side, and `washer_water.json` with water in it; the paddle is
 //! `assets/models/washer_paddle.geo.json` (`paddle`).
 

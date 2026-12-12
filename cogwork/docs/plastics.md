@@ -49,8 +49,9 @@ cgc       g = #ingots/gold
 
 ## Molding Press
 
-A hydraulic press on a steel bed. It presses the part of the mold in its mold slot, for 400
-energy at up to 40 a tick (10 ticks), and its ram comes down with a thump.
+The bright ram drops between two copper-banded columns onto a dark steel die. Each stroke
+makes one part from the selected mold and costs 400 energy. At 40 energy a tick, the press
+finishes a part every 10 ticks. The thump marks the moment the ram meets the die.
 
 | Mold | Takes | Makes |
 |---|---|---|

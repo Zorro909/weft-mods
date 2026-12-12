@@ -3,7 +3,7 @@
 //! brass bands and its gauge; and the moving parts of the steam engine and the trip hammer.
 
 use super::steel::{FIRE_BRICK, FIRE_FRAMES, FIRE_MORTAR, bricks, fire, flickering, glow_of};
-use super::{BRASS, CLEAR, IRON, Picture, Rgba, STEEL, Unwrap, noise};
+use super::{BRASS, CLEAR, COPPER, IRON, Picture, Rgba, STEEL, Unwrap, noise};
 
 /// Steam, from its thin haze to its brightest wisps, see-through.
 const STEAM: [Rgba; 3] = [
@@ -217,7 +217,10 @@ fn hammer() -> Picture {
         |_, _, edge| if edge { IRON[1] } else { STEEL[2] },
     );
     HUB.paint(&mut picture, |x, y| {
-        BRASS[2 + (noise(x, y, 533) % 2) as usize]
+        COPPER[2 + (noise(x, y, 533) % 2) as usize]
+    });
+    Unwrap::new((0, 17), (6, 1, 5)).paint(&mut picture, |x, y| {
+        COPPER[3 + noise(x, y, 535) as usize % 2]
     });
     picture
 }

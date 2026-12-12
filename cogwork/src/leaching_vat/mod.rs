@@ -7,9 +7,8 @@
 //! - Pure Ore Rubble leaves by its front, the side that faced the player who placed it, into a
 //!   tube or a machine there. Ore Rubble of any other grade passes through untouched.
 //!
-//! Its shape is the Blockbench model `assets/models/block/leaching_vat.json`, a cream composite vat
-//! in a steel frame, and `leaching_vat_acid.json` with the acid in it, bubbling, while it holds
-//! some.
+//! Its shape is the Blockbench model `assets/models/block/leaching_vat.json`, a steel vat with
+//! a composite rim. In `leaching_vat_acid.json` the acid shows at the surface and in the window.
 
 mod work;
 

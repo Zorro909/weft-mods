@@ -6,7 +6,7 @@
 //! which its item carries when it is broken, by hand or by a machine.
 //!
 //! Its shape is the Blockbench model `assets/models/block/acid_tank.json`: a cream composite tank
-//! with steel bands on a steel plinth, a sight glass and an outlet at its front.
+//! with copper bands on a steel plinth, a sight glass and an outlet at its front.
 
 mod brew;
 mod work;

@@ -92,7 +92,9 @@ into sand and gravel and, now and then, something better. Their driven counterpa
 screen and the grinding mill, do the same with engine energy, fed by tubes and the mill's water
 by liquid tube.
 
-The [processing guide](docs/processing.md) covers the tradeoff between speed and recovery.
+Look for the tray on the millstone's oak frame and the iron lip on the washer. The copper-banded
+vat shows acid in the window above its outlet. The [processing guide](docs/processing.md) covers
+the tradeoff between speed and recovery.
 A single leaching vat takes twice as long per piece as a powered mill. Listen for the washer
 and mill when they start a batch, and check the power meter for shortages.
 
@@ -149,11 +151,12 @@ engines and directing tubes.
 
 1. Put a chest down, a timber tube next to it, and a line of stone tubes to a second chest.
 2. Place a spring engine against the timber tube (its trunk points into the block you click)
-   and wind it with an empty hand. Twenty turns give 100 seconds at full draw. Items leave the first chest and travel
-   to the second.
+   and wind it with an empty hand. Twenty turns give 100 seconds at full draw. Items leave
+   the first chest and travel to the second.
 3. Place a Timber Quarry with a chest beside it, put 10 logs and 10 string in its frame slots and a
    stone drill bit in its bit slot, and drive it with a water wheel over a stream or a wound
-   spring engine. It lashes a frame round the 5 by 5 area behind it and digs it out 16 deep.
+   spring engine. One full winding raises a clear 5 by 5 frame and starts digging. A water
+   wheel keeps the quarry running down to its full depth of 16 blocks.
 4. Later, an Iron Quarry with 46 iron ingots for its frame digs wider and deeper, and a washer between it
    and the grinding mill makes its Ore Rubble grind into more raw ore.
 5. With steel, a core drill finds where the ore is, a Steel Excavator digs it out, and a

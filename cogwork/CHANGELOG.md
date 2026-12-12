@@ -113,6 +113,9 @@
 
 ### Changed
 
+- Oak frames and iron fittings distinguish the early workshop. The steel machines have copper
+  bands, the press has a visible ram even in hand, and the vat shows acid through a front window.
+
 - Machine sounds start with the work. Steam chuffs, press strokes and hammer blows have shorter
   tails, and the thumper kicks up dust and booms as the weight hits.
 
