@@ -29,7 +29,7 @@ From inside `Weft/`, with your mods installed (they load for every test):
 
 ### Known failures
 
-At Weft v26.12.1, checked individually with and without this repository's mods:
+At Weft v26.12.2 a whole run passes with this repository's mods, and these two pass alone. Both failed now and then at v26.12.1:
 
 | Test | What happens |
 |---|---|
