@@ -222,18 +222,18 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "weft_abi"
-version = "26.12.1"
-source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.1#26fd0a7b54f98085deb413f0f3c271b8d437a5cc"
+version = "26.12.2"
+source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.2#e7b2940d7cd1d378d44ccfc7af0814b03c36e527"
 
 [[package]]
 name = "weft_noise"
-version = "26.12.1"
-source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.1#26fd0a7b54f98085deb413f0f3c271b8d437a5cc"
+version = "26.12.2"
+source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.2#e7b2940d7cd1d378d44ccfc7af0814b03c36e527"
 
 [[package]]
 name = "weft_sdk"
-version = "26.12.1"
-source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.1#26fd0a7b54f98085deb413f0f3c271b8d437a5cc"
+version = "26.12.2"
+source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.2#e7b2940d7cd1d378d44ccfc7af0814b03c36e527"
 dependencies = [
  "weft_abi",
  "weft_noise",
