@@ -101,6 +101,7 @@ pub fn register(r: &mut Registry) {
         Arms::Output("tube_directing_out"),
     )
     .on_use(shape::turn_output)
+    .preview_placement(crate::cogs::previews_placement)
     .tab(&crate::TAB);
     tube_storage(builder, Kind::Directing);
     sorting::register(r);

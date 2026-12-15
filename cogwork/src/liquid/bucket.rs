@@ -47,6 +47,18 @@ pub fn use_bucket(holders: &mut Holders, vessel: &Vessel, player: u64) -> bool {
     true
 }
 
+/// Whether `stack` is a bucket for some liquid: a full one, or the empty one it leaves.
+pub fn is_container(stack: ItemStack) -> bool {
+    let (contents, fillings) = containers();
+    contents.contains_key(&stack.item) || fillings.keys().any(|&(empty, _)| empty == stack.item)
+}
+
+/// The placement outline over a holder of liquid: shown unless the held item is a bucket, which
+/// the holder takes (`BlockBuilder::preview_placement`).
+pub fn previews_placement(_state: u32, held: ItemStack, _face: u8, sneaking: bool) -> bool {
+    sneaking || !is_container(held)
+}
+
 /// Swaps one of `held` in `slot` of `player` for `next`; a player in creative keeps the bucket.
 fn hand_over(world: &World, player: u64, slot: u32, held: ItemStack, next: u32) {
     if world.creative(player) {

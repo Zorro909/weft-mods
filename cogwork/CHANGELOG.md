@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Builds against Weft v26.12.2. Holding a block over a spring engine, a directing tube, a liquid tank or an oil intake shows where it will go: those blocks only take a wrench or a bucket, so any other click already placed the block.
+
 ## 0.4.5 - 2026-12-11
 
 ### Changed

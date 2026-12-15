@@ -1,6 +1,6 @@
 //! Cogs, the parts every machine here is built from, and the tuning wrench that sets machines.
 
-use weft_sdk::*;
+use weft_sdk::{Item, ItemStack, ItemUse, Registry, Tag, WithComponents, World};
 
 use crate::engines::{EMBER_ENGINE, SPRING_ENGINE};
 use crate::lib::{Pos, TypedWorld};
@@ -54,9 +54,19 @@ fn turn_aimed(click: &mut ItemUse) -> bool {
     true
 }
 
-/// Whether `player` holds a wrench, this mod's or any other tagged `wrenches`.
+/// Whether `player` holds a wrench.
 pub fn holds_wrench(world: &World, player: u64) -> bool {
+    is_wrench(world.inventory(player).get(world.selected_slot(player)))
+}
+
+/// Whether `stack` is a wrench, this mod's or any other tagged `wrenches`.
+pub fn is_wrench(stack: ItemStack) -> bool {
     static WRENCHES: Tag = Tag::named("wrenches");
-    let held = world.inventory(player).get(world.selected_slot(player));
-    !held.is_empty() && WRENCHES.on_item(held.item)
+    !stack.is_empty() && WRENCHES.on_item(stack.item)
+}
+
+/// The placement outline over a block only the wrench sets: shown for anything else held, as
+/// the click goes past such a block to placing (`BlockBuilder::preview_placement`).
+pub fn previews_placement(_state: u32, held: ItemStack, _face: u8, sneaking: bool) -> bool {
+    sneaking || !is_wrench(held)
 }
