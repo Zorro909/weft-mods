@@ -84,7 +84,7 @@ dependencies = [
 
 [[package]]
 name = "showcase_api"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "weft_sdk",
  "weftkit",
@@ -92,7 +92,7 @@ dependencies = [
 
 [[package]]
 name = "structgen"
-version = "0.4.5"
+version = "0.4.6"
 dependencies = [
  "base_api",
  "serde_json",
@@ -139,7 +139,7 @@ dependencies = [
 
 [[package]]
 name = "weftkit"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "weft_sdk",
 ]
