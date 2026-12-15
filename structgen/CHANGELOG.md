@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Builds against Weft v26.12.2.
+
 ## 0.4.5 - 2026-12-11
 
 ### Changed
