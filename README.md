@@ -88,9 +88,9 @@ against. Release candidates (`X.Y.Z-rc.…`) are builds of `main` on the way to 
 
 | Mod | Release | Release candidate |
 |---|---|---|
-| cogwork | [0.4.5](https://github.com/Zorro909/weft-mods/releases/tag/cogwork-v0.4.5), Weft 26.12.1 [26fd0a7](https://github.com/Weft-Rust/Weft/commit/26fd0a7b54f98085deb413f0f3c271b8d437a5cc) | – |
-| showcase | [0.3.6](https://github.com/Zorro909/weft-mods/releases/tag/showcase-v0.3.6), Weft 26.12.1 [26fd0a7](https://github.com/Weft-Rust/Weft/commit/26fd0a7b54f98085deb413f0f3c271b8d437a5cc) | – |
-| structgen | [0.4.5](https://github.com/Zorro909/weft-mods/releases/tag/structgen-v0.4.5), Weft 26.12.1 [26fd0a7](https://github.com/Weft-Rust/Weft/commit/26fd0a7b54f98085deb413f0f3c271b8d437a5cc) | – |
+| cogwork | [0.4.6](https://github.com/Zorro909/weft-mods/releases/tag/cogwork-v0.4.6), Weft 26.12.2 [e7b2940](https://github.com/Weft-Rust/Weft/commit/e7b2940d7cd1d378d44ccfc7af0814b03c36e527) | – |
+| showcase | [0.3.7](https://github.com/Zorro909/weft-mods/releases/tag/showcase-v0.3.7), Weft 26.12.2 [e7b2940](https://github.com/Weft-Rust/Weft/commit/e7b2940d7cd1d378d44ccfc7af0814b03c36e527) | – |
+| structgen | [0.4.6](https://github.com/Zorro909/weft-mods/releases/tag/structgen-v0.4.6), Weft 26.12.2 [e7b2940](https://github.com/Weft-Rust/Weft/commit/e7b2940d7cd1d378d44ccfc7af0814b03c36e527) | – |
 | structures | [0.1.3](https://github.com/Zorro909/weft-mods/releases/tag/structures-v0.1.3), Weft 26.11.2 [2db18c2](https://github.com/Weft-Rust/Weft/commit/2db18c2387c1bb09ecb25871072d4d82c3ee0ab4) | [0.1.4-rc.24.gfbcd03f](https://github.com/Zorro909/weft-mods/releases/tag/structures-v0.1.4-rc.24.gfbcd03f), Weft unknown |
 
 ## Versions
@@ -99,6 +99,7 @@ against. Release candidates (`X.Y.Z-rc.…`) are builds of `main` on the way to 
 
 | Version | Released | Weft |
 |---|---|---|
+| [0.4.6](https://github.com/Zorro909/weft-mods/releases/tag/cogwork-v0.4.6) | 2026-12-16 | 26.12.2 [e7b2940](https://github.com/Weft-Rust/Weft/commit/e7b2940d7cd1d378d44ccfc7af0814b03c36e527) |
 | [0.4.5](https://github.com/Zorro909/weft-mods/releases/tag/cogwork-v0.4.5) | 2026-12-11 | 26.12.1 [26fd0a7](https://github.com/Weft-Rust/Weft/commit/26fd0a7b54f98085deb413f0f3c271b8d437a5cc) |
 | [0.4.4](https://github.com/Zorro909/weft-mods/releases/tag/cogwork-v0.4.4) | 2026-12-06 | 26.11.8 [f72f4e3](https://github.com/Weft-Rust/Weft/commit/f72f4e3355a4932742f7c45801786399ff87254a) |
 | [0.4.3](https://github.com/Zorro909/weft-mods/releases/tag/cogwork-v0.4.3) | 2026-11-23 | 26.11.7 [cab2d5f](https://github.com/Weft-Rust/Weft/commit/cab2d5f72ace01e3aa453840d80aaffebd4a9fcb) |
@@ -117,6 +118,7 @@ against. Release candidates (`X.Y.Z-rc.…`) are builds of `main` on the way to 
 
 | Version | Released | Weft |
 |---|---|---|
+| [0.3.7](https://github.com/Zorro909/weft-mods/releases/tag/showcase-v0.3.7) | 2026-12-16 | 26.12.2 [e7b2940](https://github.com/Weft-Rust/Weft/commit/e7b2940d7cd1d378d44ccfc7af0814b03c36e527) |
 | [0.3.6](https://github.com/Zorro909/weft-mods/releases/tag/showcase-v0.3.6) | 2026-12-11 | 26.12.1 [26fd0a7](https://github.com/Weft-Rust/Weft/commit/26fd0a7b54f98085deb413f0f3c271b8d437a5cc) |
 | [0.3.5](https://github.com/Zorro909/weft-mods/releases/tag/showcase-v0.3.5) | 2026-12-06 | 26.11.8 [f72f4e3](https://github.com/Weft-Rust/Weft/commit/f72f4e3355a4932742f7c45801786399ff87254a) |
 | [0.3.4](https://github.com/Zorro909/weft-mods/releases/tag/showcase-v0.3.4) | 2026-11-23 | 26.11.7 [cab2d5f](https://github.com/Weft-Rust/Weft/commit/cab2d5f72ace01e3aa453840d80aaffebd4a9fcb) |
@@ -132,6 +134,7 @@ against. Release candidates (`X.Y.Z-rc.…`) are builds of `main` on the way to 
 
 | Version | Released | Weft |
 |---|---|---|
+| [0.4.6](https://github.com/Zorro909/weft-mods/releases/tag/structgen-v0.4.6) | 2026-12-16 | 26.12.2 [e7b2940](https://github.com/Weft-Rust/Weft/commit/e7b2940d7cd1d378d44ccfc7af0814b03c36e527) |
 | [0.4.5](https://github.com/Zorro909/weft-mods/releases/tag/structgen-v0.4.5) | 2026-12-11 | 26.12.1 [26fd0a7](https://github.com/Weft-Rust/Weft/commit/26fd0a7b54f98085deb413f0f3c271b8d437a5cc) |
 | [0.4.4](https://github.com/Zorro909/weft-mods/releases/tag/structgen-v0.4.4) | 2026-12-06 | 26.11.8 [f72f4e3](https://github.com/Weft-Rust/Weft/commit/f72f4e3355a4932742f7c45801786399ff87254a) |
 | [0.4.3](https://github.com/Zorro909/weft-mods/releases/tag/structgen-v0.4.3) | 2026-11-23 | 26.11.7 [cab2d5f](https://github.com/Weft-Rust/Weft/commit/cab2d5f72ace01e3aa453840d80aaffebd4a9fcb) |
