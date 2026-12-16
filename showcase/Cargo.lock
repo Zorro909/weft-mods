@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "showcase"
-version = "0.3.6"
+version = "0.3.7"
 dependencies = [
  "showcase_api",
  "weft_sdk",
@@ -12,7 +12,7 @@ dependencies = [
 
 [[package]]
 name = "showcase_api"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "weft_sdk",
  "weftkit",
@@ -20,18 +20,18 @@ dependencies = [
 
 [[package]]
 name = "weft_abi"
-version = "26.12.1"
-source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.1#26fd0a7b54f98085deb413f0f3c271b8d437a5cc"
+version = "26.12.2"
+source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.2#e7b2940d7cd1d378d44ccfc7af0814b03c36e527"
 
 [[package]]
 name = "weft_noise"
-version = "26.12.1"
-source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.1#26fd0a7b54f98085deb413f0f3c271b8d437a5cc"
+version = "26.12.2"
+source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.2#e7b2940d7cd1d378d44ccfc7af0814b03c36e527"
 
 [[package]]
 name = "weft_sdk"
-version = "26.12.1"
-source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.1#26fd0a7b54f98085deb413f0f3c271b8d437a5cc"
+version = "26.12.2"
+source = "git+https://github.com/Weft-Rust/Weft?tag=v26.12.2#e7b2940d7cd1d378d44ccfc7af0814b03c36e527"
 dependencies = [
  "weft_abi",
  "weft_noise",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "weftkit"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "weft_sdk",
 ]

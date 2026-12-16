@@ -20,7 +20,7 @@ use weft_sdk::{Block, BlockEvent, Dir, Registry, Use, Verdict, World, abi, actio
 
 use crate::fill;
 use crate::lib::{Pos, TypedWorld};
-use crate::liquid::{HELD, Held, Holders, Vessel, use_bucket};
+use crate::liquid::{HELD, Held, Holders, Vessel, previews_placement, use_bucket};
 
 pub static LIQUID_TANK: Block = Block::named("liquid_tank");
 
@@ -62,6 +62,7 @@ pub fn register(r: &mut Registry) {
         .on_scheduled(|event| regroup(&event.world(), event.pos().into()))
         .on_break(|world, change| broken(world, change.pos.into()))
         .on_use(use_tank)
+        .preview_placement(previews_placement)
         .attach(&HELD);
 }
 

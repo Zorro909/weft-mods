@@ -86,6 +86,7 @@ pub fn register(r: &mut Registry) {
 /// The spring engine runs on a redstone signal.
 fn spring_engine(r: &mut Registry) {
     model::engine(r.block(&SPRING_ENGINE), "spring")
+        .preview_placement(crate::cogs::previews_placement)
         .animated_part(piston::SPRING_MODEL, piston::CLIP)
         .hardness(1.5)
         .mined_by("axe", tool_tier::HAND)

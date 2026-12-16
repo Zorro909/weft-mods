@@ -12,7 +12,7 @@ use weft_sdk::{
 use super::fuel::gauge;
 use super::pattern::Part;
 use crate::lib::{Pos, TypedWorld};
-use crate::liquid::{HELD, Holders, Vessel, use_bucket};
+use crate::liquid::{HELD, Holders, Vessel, previews_placement, use_bucket};
 
 pub static OIL_ENGINE_CASING: Block = Block::named("oil_engine_casing");
 pub static COMBUSTION_CHAMBER: Block = Block::named("combustion_chamber");
@@ -30,6 +30,7 @@ pub fn register(r: &mut Registry) {
     part(r.block(&COMBUSTION_CHAMBER)).texture("combustion_chamber");
     formable(r.block(&OIL_INTAKE), "oil_intake", Some("oil_intake_port"))
         .on_use(use_intake)
+        .preview_placement(previews_placement)
         .attach(&HELD);
     formable(
         r.block(&OIL_ENGINE_DRIVE),

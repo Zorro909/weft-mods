@@ -47,6 +47,17 @@ pub fn use_bucket(holders: &mut Holders, vessel: &Vessel, player: u64) -> bool {
     true
 }
 
+/// The placement outline over a holder of liquid: shown unless the held item is a bucket, which
+/// the holder takes (`BlockBuilder::preview_placement`).
+pub fn previews_placement(_state: u32, held: ItemStack, _face: u8, sneaking: bool) -> bool {
+    sneaking || !is_container(containers(), held.item)
+}
+
+/// Whether `item` is a bucket in `tables`: a full one, or the empty one a full one leaves.
+fn is_container((contents, fillings): &(Contents, Fillings), item: u32) -> bool {
+    contents.contains_key(&item) || fillings.keys().any(|&(empty, _)| empty == item)
+}
+
 /// Swaps one of `held` in `slot` of `player` for `next`; a player in creative keeps the bucket.
 fn hand_over(world: &World, player: u64, slot: u32, held: ItemStack, next: u32) {
     if world.creative(player) {
@@ -83,4 +94,37 @@ fn containers() -> &'static (Contents, Fillings) {
         }
         (contents, fillings)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const WATER: LiquidKey = 7;
+    const EMPTY_BUCKET: u32 = 4;
+    const WATER_BUCKET: u32 = 5;
+
+    /// The tables with one bucket: `WATER_BUCKET` holds water and leaves `EMPTY_BUCKET`.
+    fn one_bucket() -> (Contents, Fillings) {
+        let contents = HashMap::from([(WATER_BUCKET, (WATER, EMPTY_BUCKET))]);
+        let fillings = HashMap::from([((EMPTY_BUCKET, WATER), WATER_BUCKET)]);
+        (contents, fillings)
+    }
+
+    #[test]
+    fn full_and_empty_buckets_are_containers() {
+        let tables = one_bucket();
+        assert!(is_container(&tables, WATER_BUCKET), "a full bucket");
+        assert!(
+            is_container(&tables, EMPTY_BUCKET),
+            "the empty one it leaves"
+        );
+    }
+
+    #[test]
+    fn other_items_are_no_containers() {
+        let tables = one_bucket();
+        assert!(!is_container(&tables, 9), "an item of no liquid");
+        assert!(!is_container(&tables, 0), "nothing held");
+    }
 }
